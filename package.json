@@ -1,0 +1,27 @@
+{
+  "name": "apex-quant-trading-office",
+  "version": "1.0.0",
+  "description": "APEX QUANT | Triple-Lock Institutional Trading Office - self-contained trading dashboard",
+  "main": "apex_quant_7_agent_constellation_institutional_office_v4_0.html",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "serve": "python -m http.server 8080",
+    "serve:node": "npx serve -l 8080 ."
+  },
+  "keywords": [
+    "trading",
+    "quant",
+    "dashboard",
+    "binance",
+    "mt5",
+    "paper-trading"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  }
+}

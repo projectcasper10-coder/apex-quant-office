@@ -1,0 +1,23 @@
+# Netlify configuration for APEX QUANT trading office
+[build]
+  publish = "."
+
+# Serve the app at the site root
+[[redirects]]
+  from = "/"
+  to = "/apex_quant_7_agent_constellation_institutional_office_v4_0.html"
+  status = 200
+
+# Friendly alias
+[[redirects]]
+  from = "/app"
+  to = "/apex_quant_7_agent_constellation_institutional_office_v4_0.html"
+  status = 200
+
+# Sensible security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX QUANT | 7-Agent + KB Constellation & Institutional Office v5.0</title>
+  <script src="vendor/js/tailwind.3.4.17.js"></script>
+  <script src="vendor/js/chart.umd.4.4.1.min.js"></script>
+  <link rel="stylesheet" href="assets/fonts/fonts-local.css" />
+  <style>
+    :root {
+      --bg-void: #050811;
+      --bg-panel: rgba(11, 17, 32, 0.90);
+      --cyan-neon: #00f0ff;
+      --lime-neon: #a3e635;
+      --emerald-neon: #00ff9d;
+      --amber-neon: #ffb800;
+      --crimson-neon: #ff3366;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(163, 230, 53, 0.06) 0%, transparent 42%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      min-height: 100vh;
+    }
+
+    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+    }
+
+    .brand-shimmer {
+      background: linear-gradient(90deg, #00f0ff 0%, #a3e635 45%, #38bdf8 75%, #00f0ff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 6s linear infinite;
+    }
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+
+    /* RADIAL CONSTELLATION MAP */
+    .constellation-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.08) 0%, rgba(163, 230, 53, 0.04) 40%, rgba(5, 8, 17, 0.97) 78%);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 16px;
+      box-shadow: inset 0 0 40px rgba(0, 240, 255, 0.05);
+      overflow: hidden;
+    }
+
+    /* ENHANCED ANIMATIONS */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(0, 240, 255, 0.3), 0 0 24px rgba(163, 230, 53, 0.15); }
+      50% { box-shadow: 0 0 24px rgba(0, 240, 255, 0.5), 0 0 40px rgba(163, 230, 53, 0.3); }
+    }
+    @keyframes scanLine {
+      0% { transform: translateY(-100%); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+    @keyframes dataFlow {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -40; }
+    }
+    @keyframes nodePulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.8; }
+    }
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      25% { transform: translateY(-15px) translateX(10px); }
+      75% { transform: translateY(10px) translateX(-8px); }
+    }
+    @keyframes chartGridPulse {
+      0%, 100% { opacity: 0.05; }
+      50% { opacity: 0.15; }
+    }
+    @keyframes tickerSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes equityGrow {
+      0% { stroke-dashoffset: 1000; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes modalEnter {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes toastEnter {
+      from { opacity: 0; transform: translateX(100px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes buttonRipple {
+      0% { transform: scale(0); opacity: 0.5; }
+      100% { transform: scale(4); opacity: 0; }
+    }
+    @keyframes shimmerBorder {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+    .scan-line::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+      animation: scanLine 3s linear infinite;
+    }
+    .data-flow { stroke-dasharray: 8 4; animation: dataFlow 1.2s linear infinite; }
+    .node-pulse { animation: nodePulse 1.5s ease-in-out infinite; }
+    .particle-float { animation: particleFloat 6s ease-in-out infinite; }
+    .chart-grid-pulse { animation: chartGridPulse 4s ease-in-out infinite; }
+    .modal-enter { animation: modalEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .toast-enter { animation: toastEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .shimmer-border {
+      background: linear-gradient(45deg, #00f0ff, #a3e635, #38bdf8, #00f0ff);
+      background-size: 300% 300%;
+      animation: shimmerBorder 3s linear infinite;
+    }
+
+    /* Enhanced button hover/tap effects */
+    .btn-enhanced {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-enhanced::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.15) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-enhanced:active::before { opacity: 1; }
+    .btn-enhanced:active { transform: scale(0.97); }
+    .btn-enhanced:hover { transform: translateY(-1px); }
+
+    /* Glowing focus ring for accessibility */
+    .focus-ring:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.4), 0 0 0 6px rgba(5, 8, 17, 1);
+    }
+
+    .agent-toggle-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 28px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .agent-toggle-pill::after {
+      content: '';
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #94a3b8;
+      transform: translateX(1px);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+    .agent-toggle-pill.on {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+    }
+    .agent-toggle-pill.on::after {
+      background: #34d399;
+      transform: translateX(14px);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+    }
+
+    .beam-pulse {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.6s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .agent-tab-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .agent-tab-btn:hover {
+      transform: translateY(-2px);
+    }
+    .agent-conf-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    /* CONFLUENCE SEGMENT METER */
+    .conf-seg {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.45);
+      transition: all 0.28s ease;
+    }
+    .conf-seg.pass {
+      background: #00ff9d;
+      border-color: #6ee7b7;
+      box-shadow: 0 0 10px rgba(0, 255, 157, 0.65);
+    }
+    .conf-seg.scan {
+      background: #00f0ff;
+      border-color: #67e8f9;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+      animation: segPulse 0.6s infinite alternate;
+    }
+    .conf-seg.veto {
+      background: #ff3366;
+      border-color: #fda4af;
+      box-shadow: 0 0 10px rgba(255, 51, 102, 0.65);
+    }
+    @keyframes segPulse {
+      from { opacity: 0.55; }
+      to { opacity: 1; }
+    }
+
+    .node-active-ring {
+      animation: nodePing 1.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes nodePing {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    /* PIXEL-ART 2D INSTITUTIONAL OFFICE STAGE */
+    .office-floor {
+      position: relative;
+      height: 360px;
+      border-radius: 16px;
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(163, 230, 53, 0.14) 0%, transparent 56%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      overflow: hidden;
+    }
+
+    .office-desk {
+      position: absolute;
+      width: 96px;
+      height: 54px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+      transform: translate(-50%, -50%);
+      transition: all 0.25s ease;
+    }
+    .office-desk.desk-hot {
+      border-color: #00f0ff;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+    }
+
+    .holo-table {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 140px;
+      height: 92px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.24) 0%, rgba(15, 23, 42, 0.92) 72%);
+      border: 2px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.35), inset 0 0 16px rgba(163, 230, 53, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .agent-actor {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 20;
+      cursor: pointer;
+    }
+
+    .sprite-bob {
+      animation: spriteIdle 1.6s ease-in-out infinite;
+    }
+    @keyframes spriteIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Collapse Button */
+    .collapse-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      color: #94a3b8;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .collapse-btn:hover {
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 999px; }
+  </style>
+</head>
+<body class="p-2.5 sm:p-4 selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- TOP COMMAND HEADER -->
+  <header class="glass-panel px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-lime-400 to-emerald-500 p-[1.5px] shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-mono-tech font-bold text-cyan-300 text-sm">
+          AQ7
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-bold tracking-wider brand-shimmer">APEX QUANT</h1>
+          <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-lime-500/15 border border-lime-400/40 text-lime-300 uppercase tracking-wider">
+            7-Agent + KB Constellation v5.0 • Infinite Multi-Fire
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400">Modular Agent Toggles • Unlocked Continuous Execution • SMC Sweep + MSS + OB/FVG + Regime Confluence • CRO 0.5R</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Live Market Feed Status -->
+      <div id="feed-status-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/35 text-[11px] font-mono-tech">
+        <span id="feed-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="feed-label" class="text-cyan-300">LIVE KRAKEN FEED</span>
+      </div>
+
+      <!-- View Mode Toggle -->
+      <div class="flex items-center bg-slate-950/90 p-0.5 rounded-xl border border-slate-800">
+        <button type="button" id="view-constellation-btn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition">
+          ✦ Constellation
+        </button>
+        <button type="button" id="view-office-btn" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+          🏢 Office
+        </button>
+      </div>
+
+      <!-- Broker Connect Button -->
+      <button type="button" id="open-broker-modal-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-mono-tech bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 flex items-center gap-1.5 transition">
+        <span id="broker-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="broker-btn-label">DEMO • $500</span>
+      </button>
+
+      <!-- AI Key Button -->
+      <button type="button" id="open-ai-modal-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-mono-tech bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 flex items-center gap-1 transition">
+        <span>🔑</span>
+        <span id="ai-btn-label">AI Key: Local</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MULTI-PAIR LIVE TICKER STRIP -->
+  <section class="glass-panel px-3 py-2 mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div id="ticker-strip" class="flex flex-wrap items-center gap-1.5"></div>
+    <div class="flex items-center gap-2 text-[11px] font-mono-tech">
+      <button type="button" id="reset-demo-btn" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">
+        ↺ Reset Demo (<span id="quick-demo-val">$500</span>)
+      </button>
+    </div>
+  </section>
+
+  <!-- 5-CARD ACCOUNT & RISK KPI STRIP -->
+  <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-3">
+    <div class="glass-panel p-3">
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span>Account Equity</span>
+        <button type="button" id="toggle-currency-btn" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono-tech text-cyan-300 hover:border-cyan-400">USD ⇄ AED</button>
+      </div>
+      <div id="kpi-equity" class="text-lg font-bold font-mono-tech text-white mt-0.5">$500.00</div>
+      <div id="kpi-balance-sub" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">Start: $500.00 (USD)</div>
+    </div>
+
+    <div class="glass-panel p-3">
+      <div class="text-[11px] text-slate-400">Session Net PnL</div>
+      <div id="kpi-pnl" class="text-lg font-bold font-mono-tech text-emerald-400 mt-0.5">+$0.00 (0.00%)</div>
+      <div id="kpi-pnl-sub" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">+$0.00 / -$0.00</div>
+    </div>
+
+    <div class="glass-panel p-3">
+      <div class="text-[11px] text-slate-400">Win Rate & PF</div>
+      <div id="kpi-winrate" class="text-lg font-bold font-mono-tech text-cyan-300 mt-0.5">0% <span class="text-xs text-slate-400 font-normal">PF:0.00</span></div>
+      <div id="kpi-wl-sub" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">0W / 0L (0 Trades)</div>
+    </div>
+
+    <div class="glass-panel p-3">
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span>Risk / Position</span>
+        <button type="button" id="cycle-lot-btn" class="text-[10px] font-mono-tech text-amber-300 hover:underline">Adjust ▾</button>
+      </div>
+      <div id="kpi-risk" class="text-lg font-bold font-mono-tech text-amber-300 mt-0.5">0.01 Lot</div>
+      <div id="kpi-risk-sub" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">CRO Cap: 0.5R</div>
+    </div>
+
+    <div class="glass-panel p-3 col-span-2 sm:col-span-1">
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span id="kpi-killswitch-label">Kill Switch (5.0%)</span>
+        <button type="button" id="reset-killswitch-btn" class="hidden text-[10px] font-mono-tech text-rose-300 underline">Reset</button>
+      </div>
+      <div id="kpi-killswitch" class="text-sm font-bold font-mono-tech text-emerald-300 mt-1">ARMED (0.00%)</div>
+      <div id="kpi-regime-sub" class="text-[10px] font-mono-tech text-slate-400 mt-0.5">Min Prob: 70%</div>
+    </div>
+  </section>
+
+  <!-- MAIN 12-COLUMN WORKSPACE -->
+  <main class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+    <!-- LEFT 7 COLUMNS: CONSTELLATION / OFFICE + LIVE CHART & EXECUTION BLOTTER -->
+    <div class="lg:col-span-7 flex flex-col gap-3">
+
+      <!-- CONSTELLATION / OFFICE PANEL -->
+      <section class="glass-panel p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 id="stage-title" class="text-sm font-bold text-white tracking-wide flex items-center gap-2">
+              <span class="text-cyan-400">❖</span> 7-Agent + KB Neural Constellation
+            </h2>
+            <p id="stage-subtitle" class="text-[11px] text-slate-400">Toggle any agent ON/OFF • Unlocked continuous execution while enabled agents align</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="run-cycle-btn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-200">
+              ⚡ Scan Active Agents
+            </button>
+            <button type="button" id="autopilot-btn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-gradient-to-r from-lime-400 to-cyan-400 text-slate-950 hover:opacity-95 shadow-[0_0_18px_rgba(163,230,53,0.35)]">
+              ▶ Start Infinite Loop
+            </button>
+            <button type="button" class="collapse-btn" data-collapse-target="sec-constellation-body" title="Toggle Constellation">▾</button>
+          </div>
+        </div>
+
+        <div id="sec-constellation-body">
+          <!-- CONSTELLATION VIEW: Modular Agent Toggle Strip + Scalp Readiness + 3D Sphere -->
+          <div id="constellation-view" class="flex flex-col gap-2.5">
+            <!-- Modular Agent Toggle Strip (Enable / Disable Any Agent) -->
+            <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-2 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-300 font-bold uppercase tracking-wider">Modular Agent Roster</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300" id="active-agents-count-badge">8/8 ENABLED</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="enable-all-agents-btn" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 transition">Enable All</button>
+                  <button type="button" id="core-agents-only-btn" class="px-2 py-0.5 rounded bg-slate-900 hover:border-cyan-400 border border-slate-700 text-slate-300 transition" title="Keep Core 4 Scalp Agents (Regime, Flow, Liq, Sniper) + CRO active">Core Scalp 5</button>
+                  <button type="button" id="toggle-dept-details-btn" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-300 transition">Checks ▾</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5" id="agent-mini-tabs"></div>
+            </div>
+
+            <!-- Institutional Scalp Confluence Readiness Strip -->
+            <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 uppercase">SMC Scalp:</span>
+                <span id="scalp-pill-sweep" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">1. Sweep: --</span>
+                <span id="scalp-pill-mss" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">2. MSS/BOS: --</span>
+                <span id="scalp-pill-obfvg" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">3. OB+FVG: --</span>
+                <span id="scalp-pill-vwap" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">4. Zone: --</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="scalp-score-badge" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold">SETUP: 0%</span>
+                <span id="scalp-rr-badge" class="text-lime-300">R:R 1:2.8</span>
+              </div>
+            </div>
+
+            <!-- Interactive 3D Neural Sphere Canvas -->
+            <div class="constellation-stage h-[300px] sm:h-[340px]">
+              <canvas id="constellation-sphere-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+              <!-- Top-Left 7-Agent Confluence Segment Meter -->
+              <div class="pointer-events-none absolute top-2.5 left-2.5 bg-slate-950/85 border border-slate-800/90 rounded-xl px-2.5 py-1.5 backdrop-blur-md">
+                <div class="flex items-center justify-between gap-3 text-[9px] font-mono-tech text-slate-400 mb-1">
+                  <span>AGENT CONFLUENCE</span>
+                  <span id="regime-badge" class="text-lime-300 font-bold">REGIME: BULL (78%)</span>
+                </div>
+                <div id="confluence-meter" class="grid grid-cols-7 gap-1 w-40">
+                  <span class="conf-seg" title="01 RegimeBot"></span>
+                  <span class="conf-seg" title="02 MacroPulse"></span>
+                  <span class="conf-seg" title="03 FlowSpec"></span>
+                  <span class="conf-seg" title="04 LiqHunter"></span>
+                  <span class="conf-seg" title="05 WhaleNet"></span>
+                  <span class="conf-seg" title="06 Sniper-X"></span>
+                  <span class="conf-seg" title="07 CRO-Boss"></span>
+                </div>
+              </div>
+
+              <!-- Top-Right 3D HUD & Quick Audio Toggle -->
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                <button type="button" id="sphere-audio-quick-btn" class="px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700 hover:border-cyan-400 text-[10px] font-mono-tech text-cyan-300 backdrop-blur-md">
+                  🔊 Synth SFX
+                </button>
+                <span class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slate-950/75 border border-slate-800 text-[9px] font-mono-tech text-slate-400">
+                  Drag to Orbit • Click Node
+                </span>
+              </div>
+
+              <!-- Center CORE-00 Status Pill -->
+              <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="px-3 py-1.5 rounded-full bg-slate-950/75 border border-cyan-400/50 backdrop-blur-sm text-center shadow-[0_0_24px_rgba(0,240,255,0.28)]">
+                  <div id="sphere-hud-title" class="text-[10px] font-mono-tech font-bold text-cyan-300 tracking-wider">CORE-00 READY</div>
+                  <div id="sphere-hud-sub" class="text-[9px] font-mono-tech text-slate-300">BTCUSDT</div>
+                </div>
+              </div>
+
+              <!-- Bottom Status Bar -->
+              <div class="pointer-events-none absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech bg-slate-950/80 border border-slate-800/90 rounded-lg px-2.5 py-1">
+                <span id="constellation-status-line" class="text-cyan-300 truncate">Ready • Click Scan Active Agents or Start Infinite Loop</span>
+                <span class="text-slate-400 shrink-0">Active Gates: <b class="text-white" id="gate-summary-badge">Prob≥70% | ATR≥1.12x</b></span>
+              </div>
+            </div>
+
+            <!-- Collapsible Department Micro-Cards Drawer -->
+            <div id="dept-details-drawer" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1"></div>
+          </div>
+
+          <!-- PIXEL-ART 2D INSTITUTIONAL OFFICE VIEW -->
+          <div id="office-view" class="hidden">
+            <div class="office-floor" id="office-floor-stage">
+              <div id="office-desks-layer"></div>
+              <div class="holo-table">
+                <span class="text-[9px] font-mono-tech text-cyan-300 uppercase tracking-widest">CORE-00</span>
+                <span id="holo-table-status" class="text-[11px] font-bold font-mono-tech text-white text-center leading-tight mt-0.5">SYNCED<br/>7/7</span>
+              </div>
+              <div id="office-actors-layer"></div>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-mono-tech text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800">
+                <span>Floor: Institutional Quant Desk • Click any agent sprite to inspect</span>
+                <span id="office-activity-label" class="text-lime-300">At Workstations</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESK AUDIO & AMBIENT RADIO BAR -->
+          <div class="mt-2.5 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech">
+            <div class="flex items-center gap-2">
+              <button type="button" id="toggle-ambient-btn" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 transition">
+                🔊 Ambient Synth: OFF
+              </button>
+              <label for="audio-preset-select" class="sr-only">Audio Synth Preset</label>
+              <select id="audio-preset-select" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 text-[11px]">
+                <option value="deep">🌌 Deep Space Quant Drone</option>
+                <option value="rain">🌧 Cyber Terminal Rain + Chimes</option>
+                <option value="pulse">💓 Alpha Pulse Binaural</option>
+                <option value="neon">🌃 Neon District Synthwave</option>
+                <option value="trader">📈 Trading Floor Ambience</option>
+                <option value="focus">🎯 Deep Focus Theta Waves</option>
+                <option value="cyber">⚡ Cyberpunk 2077 Radio</option>
+                <option value="lofi">☕ Lofi Quant Beats</option>
+                <option value="orchestral">🎼 Cinematic Orchestral Drone</option>
+                <option value="minimal">🔬 Minimal Data Stream</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="audio-volume-slider" class="text-slate-400">Vol</label>
+              <input id="audio-volume-slider" type="range" min="0" max="100" value="35" class="w-20 accent-cyan-400" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE PRICE CHART & ACTIVE EXECUTION BLOTTER -->
+      <section class="glass-panel p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 id="chart-title" class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="text-lime-400">📈</span> BTCUSDT • Live Price, EMA-20 & Entry/SL/TP
+            </h3>
+            <p id="chart-metrics-line" class="text-[11px] font-mono-tech text-slate-400">Spread: 0.012% • RSI(14): 56.4 • ATR Ratio: 1.24x</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="manual-buy-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200">
+              + Force Long
+            </button>
+            <button type="button" id="manual-sell-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200">
+              - Force Short
+            </button>
+            <button type="button" class="collapse-btn" data-collapse-target="sec-chart-body" title="Toggle Chart">▾</button>
+          </div>
+        </div>
+
+        <div id="sec-chart-body" class="flex flex-col gap-2">
+          <div class="h-[195px] w-full">
+            <canvas id="price-chart"></canvas>
+          </div>
+
+          <!-- Tabbed Blotter: Active Positions vs Trade History -->
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5 text-[10px] font-mono-tech">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-blotter-tab="active" class="blotter-tab-btn px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200" id="active-positions-tab-btn">Active Positions (0/5)</button>
+              <button type="button" data-blotter-tab="history" class="blotter-tab-btn px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-slate-200" id="trade-history-tab-btn">Trade History (0)</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="close-all-positions-btn" class="hidden px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/50 text-rose-200 hover:bg-rose-500/30">Close All</button>
+              <button type="button" id="export-trades-csv-btn" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-300">Export Trades</button>
+            </div>
+          </div>
+
+          <div id="active-position-box" class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-xs font-mono-tech text-slate-400 flex flex-col gap-1.5 max-h-36 overflow-y-auto">
+            <span>No active positions • Unlocked Multi-Fire Ready</span>
+          </div>
+
+          <div id="trade-history-box" class="hidden bg-slate-950/85 border border-slate-800 rounded-lg p-2 max-h-36 overflow-y-auto text-[11px] font-mono-tech">
+            <div class="text-slate-500 text-center py-2">No closed trades yet.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT 5 COLUMNS: AGENT INSPECTOR + RISK GATES + SIGN-OFF + AUDIT LOG -->
+    <div class="lg:col-span-5 flex flex-col gap-3">
+
+      <!-- 1. AGENT & KB INSPECTOR -->
+      <section class="glass-panel p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span id="inspector-badge" class="px-2 py-0.5 rounded text-[11px] font-mono-tech font-bold bg-lime-400/20 text-lime-300 border border-lime-400/40">01 • RegimeBot</span>
+            <span id="inspector-vote-pill" class="px-2 py-0.5 rounded text-[10px] font-mono-tech bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">PASS</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="inspector-workflow-file" class="text-[10px] font-mono-tech text-slate-400">regime/ema-slope.md</span>
+            <button type="button" class="collapse-btn" data-collapse-target="sec-inspector-body" title="Toggle Inspector">▾</button>
+          </div>
+        </div>
+        <div id="sec-inspector-body">
+          <p id="inspector-desc" class="text-xs text-slate-300 leading-relaxed mb-2">
+            Evaluates multi-timeframe EMA(20/50) slope and directional regime probability against your Min Regime Prob gate.
+          </p>
+          <div id="inspector-checks" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <div id="inspector-live-output" class="bg-slate-950/90 border border-slate-800 rounded-lg p-2 text-[11px] font-mono-tech text-cyan-300">
+            Last Evaluation: Awaiting 7-Agent Lock cycle...
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. RISK & STRATEGY GATE CALIBRATION -->
+      <section class="glass-panel p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Strategy & Risk Gate Calibration</h3>
+          <div class="flex items-center gap-1">
+            <button type="button" data-preset="strict" class="preset-btn px-2 py-0.5 rounded text-[10px] font-mono-tech bg-slate-900 border border-slate-700 text-slate-300">Strict</button>
+            <button type="button" data-preset="balanced" class="preset-btn px-2 py-0.5 rounded text-[10px] font-mono-tech bg-cyan-500/20 border border-cyan-400 text-cyan-200">Balanced</button>
+            <button type="button" data-preset="scalper" class="preset-btn px-2 py-0.5 rounded text-[10px] font-mono-tech bg-slate-900 border border-slate-700 text-slate-300">Scalper</button>
+            <button type="button" class="collapse-btn" data-collapse-target="sec-gates-body" title="Toggle Gates">▾</button>
+          </div>
+        </div>
+
+        <div id="sec-gates-body" class="flex flex-col gap-2.5 text-xs">
+          <!-- Position Sizing Toggle: Fixed Lot vs USD/AED Risk -->
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-300">Position Sizing Mode</span>
+              <div class="flex bg-slate-900 rounded-lg p-0.5 border border-slate-700 text-[10px] font-mono-tech">
+                <button type="button" id="sizing-lot-btn" class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">Fixed Lot</button>
+                <button type="button" id="sizing-risk-btn" class="px-2 py-0.5 rounded text-slate-400">Cash Risk</button>
+              </div>
+            </div>
+            <div id="lot-control-row" class="flex items-center justify-between gap-2">
+              <label for="lot-size-input" class="text-[11px] text-slate-400">Lot Size (0.01 - 1.00):</label>
+              <div class="flex items-center gap-1.5">
+                <input id="lot-size-input" type="number" step="0.01" min="0.01" max="5" value="0.01" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-mono-tech text-amber-300" />
+                <span class="text-[10px] font-mono-tech text-slate-400">LOT</span>
+              </div>
+            </div>
+            <div id="cash-risk-control-row" class="hidden flex items-center justify-between gap-2">
+              <label for="cash-risk-input" class="text-[11px] text-slate-400">Risk Per Trade (<span id="risk-cur-label">USD</span>):</label>
+              <input id="cash-risk-input" type="number" step="1" min="1" max="5000" value="10" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-right font-mono-tech text-amber-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <label for="gate-min-prob" class="text-slate-400">Min Regime Prob</label>
+                <span id="val-min-prob" class="font-mono-tech text-cyan-300">70%</span>
+              </div>
+              <input id="gate-min-prob" type="range" min="50" max="92" value="70" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <label for="gate-atr-mult" class="text-slate-400">Min ATR Expansion</label>
+                <span id="val-atr-mult" class="font-mono-tech text-cyan-300">1.12x</span>
+              </div>
+              <input id="gate-atr-mult" type="range" min="0.80" max="2.00" step="0.02" value="1.12" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <label for="gate-rsi-high" class="text-slate-400">RSI Band (Low/High)</label>
+                <span id="val-rsi-band" class="font-mono-tech text-cyan-300">30 - 70</span>
+              </div>
+              <input id="gate-rsi-high" type="range" min="60" max="85" value="70" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <label for="gate-spread-cap" class="text-slate-400">Max Spread Cap</label>
+                <span id="val-spread-cap" class="font-mono-tech text-cyan-300">0.035%</span>
+              </div>
+              <input id="gate-spread-cap" type="range" min="0.01" max="0.15" step="0.005" value="0.035" class="w-full accent-cyan-400" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px]">
+            <label for="gate-news-blackout" class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <input id="gate-news-blackout" type="checkbox" class="accent-rose-500" />
+              <span>Macro News Blackout</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <label for="gate-killswitch-pct" class="text-slate-400">Kill Switch %:</label>
+              <input id="gate-killswitch-pct" type="number" step="0.5" min="1" max="50" value="5.0" class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-right font-mono-tech text-rose-300" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INFINITE AUTOPILOT & HUMAN/AGENT SIGN-OFF GATE -->
+      <section class="glass-panel p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Infinite Loop & Sign-Off Gate</h3>
+          <div class="flex items-center gap-1.5">
+            <span id="autopilot-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-tech bg-slate-800 text-slate-400">IDLE</span>
+            <button type="button" class="collapse-btn" data-collapse-target="sec-signoff-body" title="Toggle Sign-Off">▾</button>
+          </div>
+        </div>
+
+        <div id="sec-signoff-body">
+          <!-- Infinite Loop Telemetry & 24/7 Controls -->
+          <div class="bg-slate-950/90 border border-cyan-500/25 rounded-xl p-2.5 mb-2.5 text-[10px] font-mono-tech">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-cyan-300 font-bold">♾️ INFINITE LOOP TELEMETRY</span>
+              <span id="autopilot-uptime" class="text-slate-400">Uptime: 00:00:00 • Scans: 0</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-slate-300">
+              <label for="ap-scan-all-pairs" class="flex items-center gap-1.5 cursor-pointer">
+                <input id="ap-scan-all-pairs" type="checkbox" checked class="accent-lime-400" />
+                <span>Multi-Pair Rotation (All 5 Pairs)</span>
+              </label>
+              <label for="ap-auto-recover-ks" class="flex items-center gap-1.5 cursor-pointer">
+                <input id="ap-auto-recover-ks" type="checkbox" class="accent-cyan-400" />
+                <span>Auto-Recover Kill Switch (15m)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sign-Off Governance Selector -->
+          <div class="flex items-center justify-between gap-1.5 mb-2 bg-slate-950/80 p-1.5 rounded-xl border border-slate-800 text-[10px] font-mono-tech">
+            <span class="text-slate-400 pl-1">Approval Gate:</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-signoff-mode="manual_on" class="signoff-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300">Manual ON</button>
+              <button type="button" data-signoff-mode="agent" class="signoff-mode-btn px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">CRO-GateBot</button>
+              <button type="button" data-signoff-mode="manual_off" class="signoff-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300">Auto OFF</button>
+            </div>
+          </div>
+          <div id="gatebot-status-line" class="text-[10px] font-mono-tech text-cyan-300/90 mb-2 px-1">
+            🤖 CRO-GateBot: Auto-approves when active agents align &amp; conf ≥ 80%.
+          </div>
+
+          <div id="signoff-box" class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 text-xs mb-2.5">
+            <div class="text-slate-400 font-mono-tech text-[11px]">No pending order • Unlocked continuous fire active when loop runs.</div>
+          </div>
+
+          <!-- Mini Equity Sparkline -->
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400 mb-1">
+            <span>Session Equity Curve</span>
+            <span id="equity-curve-delta" class="text-emerald-400">0.00%</span>
+          </div>
+          <div class="h-16">
+            <canvas id="equity-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. REAL-TIME 7-AGENT AUDIT LOG & AI EXPLAINABILITY -->
+      <section class="glass-panel p-3.5 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Constellation Audit Log & AI</h3>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="ai-explain-btn" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-mono-tech hover:bg-purple-500/30">
+              ✦ Ask AI Analyst
+            </button>
+            <button type="button" id="clear-log-btn" class="text-[10px] font-mono-tech text-slate-400 hover:text-white">Clear</button>
+            <button type="button" class="collapse-btn" data-collapse-target="sec-audit-body" title="Toggle Audit Log">▾</button>
+          </div>
+        </div>
+        <div id="sec-audit-body" class="flex flex-col gap-2">
+          <div id="audit-log-list" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1 text-[11px] font-mono-tech"></div>
+          <div id="ai-analyst-output" class="hidden bg-purple-950/30 border border-purple-500/35 rounded-lg p-2 text-[11px] text-purple-200 leading-relaxed"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BROKER / EXCHANGE CONNECTION & DEMO BALANCE MODAL -->
+  <div id="broker-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 border-cyan-400/40">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">Account, Broker &amp; MT5 Execution Bridge</h3>
+        <button type="button" id="close-broker-modal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div class="flex gap-2 mb-3 text-xs font-mono-tech">
+        <button type="button" id="mode-demo-btn" class="flex-1 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400 text-amber-200 font-bold">DEMO SANDBOX</button>
+        <button type="button" id="mode-live-btn" class="flex-1 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400">LIVE / MT5 BRIDGE</button>
+      </div>
+
+      <div class="flex flex-col gap-2.5 text-xs mb-4">
+        <div>
+          <label for="broker-exchange-select" class="text-slate-400 block mb-1">Execution Venue / Broker</label>
+          <select id="broker-exchange-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="Exness">Exness (MT5 Raw / Zero Spread)</option>
+            <option value="MetaTrader 5">MetaTrader 5 (Generic Broker Bridge)</option>
+            <option value="IC Markets">IC Markets (Raw Spread MT5)</option>
+            <option value="Pepperstone">Pepperstone (Razor MT5)</option>
+            <option value="Kraken Pro">Kraken Pro (Spot / Futures)</option>
+            <option value="Binance Futures">Binance Futures (USDT-M)</option>
+          </select>
+        </div>
+
+        <div id="mt5-fields-box" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-cyan-300">
+            <span>MT5 / EXNESS ACCOUNT CREDENTIALS</span>
+            <span id="google-link-badge" class="text-slate-400">Google OAuth: Optional</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="mt5-login-input" class="text-[10px] text-slate-400 block mb-0.5">MT5 Login / Account #</label>
+              <input id="mt5-login-input" type="text" placeholder="e.g. 204891032" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono-tech text-xs" />
+            </div>
+            <div>
+              <label for="mt5-server-input" class="text-[10px] text-slate-400 block mb-0.5">Broker Server</label>
+              <input id="mt5-server-input" type="text" placeholder="e.g. Exness-MT5Real8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono-tech text-xs" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="google-oauth-sim-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-200 flex items-center gap-1.5">
+              <span class="text-cyan-400 font-bold">G</span> Link Exness Google Sign-In
+            </button>
+            <span class="text-[10px] text-slate-500">WebBridge Ready</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="demo-balance-input" class="text-slate-400 block mb-1">Starting Capital</label>
+            <input id="demo-balance-input" type="number" min="10" max="10000000" value="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono-tech" />
+          </div>
+          <div>
+            <label for="modal-currency-select" class="text-slate-400 block mb-1">Display Currency</label>
+            <select id="modal-currency-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono-tech">
+              <option value="USD">USD ($)</option>
+              <option value="AED">AED (د.إ • 3.6725)</option>
+            </select>
+          </div>
+        </div>
+        <div id="live-api-fields" class="hidden flex flex-col gap-2 pt-1 border-t border-slate-800">
+          <div>
+            <label for="broker-api-key" class="text-slate-400 block mb-1">Investor / Trading Password or API Key (Local Session Only)</label>
+            <input id="broker-api-key" type="password" placeholder="Enter MT5 password or exchange API key" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono-tech" />
+          </div>
+          <p class="text-[10px] text-amber-300/90">Note: Browser terminals route live MT5/Exness execution via your local WebSocket bridge or MetaApi token; keys stay strictly in browser memory.</p>
+        </div>
+      </div>
+
+      <button type="button" id="save-broker-btn" class="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-lime-400 text-slate-950 font-bold text-xs">
+        Apply Account &amp; Reset Session
+      </button>
+    </div>
+  </div>
+
+  <!-- OPTIONAL AI API KEY MODAL -->
+  <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 border-purple-400/40">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">AI Analyst Provider (Optional)</h3>
+        <button type="button" id="close-ai-modal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">
+        The 7-Agent Constellation works 100% deterministically with zero API keys. Optionally connect your own OpenAI-compatible key for deep narrative commentary.
+      </p>
+      <div class="flex flex-col gap-2.5 text-xs mb-4">
+        <div>
+          <label for="ai-provider-select" class="text-slate-400 block mb-1">Provider</label>
+          <select id="ai-provider-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="local">Built-in Deterministic Quant Engine (Free)</option>
+            <option value="openai">OpenAI (gpt-4o-mini)</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+        </div>
+        <div>
+          <label for="ai-api-key-input" class="text-slate-400 block mb-1">API Key (Stored in session memory only)</label>
+          <input id="ai-api-key-input" type="password" placeholder="sk-..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono-tech" />
+        </div>
+      </div>
+      <button type="button" id="save-ai-btn" class="w-full py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs">
+        Save AI Configuration
+      </button>
+    </div>
+  </div>
+
+  <!-- EXPORT TRADES MODAL (CSP-SAFE COPY & VIEW) -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full p-5 border-cyan-400/40">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold text-white">Export Trade History (CSV)</h3>
+        <button type="button" id="close-export-modal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-2">Copy your session trade log directly to your clipboard:</p>
+      <label for="export-csv-textarea" class="sr-only">Trade History CSV Output</label>
+      <textarea id="export-csv-textarea" readonly rows="8" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-[11px] font-mono-tech text-cyan-200 mb-3"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="copy-export-csv-btn" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-lime-400 text-slate-950 font-bold text-xs">
+          Copy CSV to Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST ALERT BANNER -->
+  <div id="toast-banner" class="hidden fixed bottom-4 right-4 z-50 bg-slate-900/95 border border-cyan-400/60 text-cyan-200 px-3.5 py-2 rounded-xl shadow-2xl text-xs font-mono-tech"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE, CONSTANTS & 7-AGENT + KB ARCHITECTURE
+    // =========================================================================
+    const AED_PER_USD = 3.6725;
+    const SYMBOL_ORDER = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSD', 'EURUSD'];
+
+    const PRESETS = {
+      strict:   { minProb: 82, atrMult: 1.40, rsiLow: 28, rsiHigh: 72, maxSpreadPct: 0.02 },
+      balanced: { minProb: 70, atrMult: 1.12, rsiLow: 30, rsiHigh: 70, maxSpreadPct: 0.035 },
+      scalper:  { minProb: 62, atrMult: 0.98, rsiLow: 34, rsiHigh: 66, maxSpreadPct: 0.055 }
+    };
+
+    const AGENTS = [
+      { id: 'regime', num: '01', name: 'RegimeBot', role: 'Multi-TF Regime', color: '#a3e635', side: 'left', enabled: true, deskPos: { x: 16, y: 18 }, holoPos: { x: 35, y: 34 }, workflow: 'regime/ema-slope.md', checks: ['EMA(9/21) Alignment', 'Trend Prob >= Gate', 'HTF Bias Sync'], desc: 'Evaluates 1m/5m EMA(9/20/21) alignment and regime probability against your Min Regime Prob gate.' },
+      { id: 'macro',  num: '02', name: 'MacroPulse', role: 'Macro & Blackout', color: '#00f0ff', side: 'left', enabled: true, deskPos: { x: 50, y: 18 }, holoPos: { x: 50, y: 30 }, workflow: 'macro/news-blackout.md', checks: ['News Blackout Gate', 'DXY / Yield Pulse', 'Session Vol Check'], desc: 'Enforces high-impact macro news blackout windows and cross-asset volatility stability.' },
+      { id: 'flow',   num: '03', name: 'FlowSpec',   role: 'LOB / CVD & MSS',   color: '#a855f7', side: 'left', enabled: true, deskPos: { x: 84, y: 18 }, holoPos: { x: 65, y: 34 }, workflow: 'flow/lob-cvd-mss.md', checks: ['Displacement / MSS', 'CVD Delta Sync', 'RSI(14) Band'], desc: 'Confirms Market Structure Shift (MSS / BOS) displacement impulse, CVD orderflow sync, and RSI(14) band.' },
+      { id: 'liq',    num: '04', name: 'LiqHunter',  role: 'Sweep + OB/FVG',  color: '#00ff9d', side: 'left', enabled: true, deskPos: { x: 16, y: 82 }, holoPos: { x: 35, y: 66 }, workflow: 'liq/sweep-ob-fvg.md', checks: ['Liquidity Sweep', 'OB + FVG Overlap', 'ATR(14) Expansion'], desc: 'Detects external swing Liquidity Sweeps (stop-hunts) followed by displacement creating an Order Block + Fair Value Gap (OB+FVG) retest zone.' },
+      { id: 'whale',  num: '05', name: 'WhaleNet',   role: 'Whale / Gamma IV', color: '#f472b6', side: 'right', enabled: true, deskPos: { x: 11, y: 50 }, holoPos: { x: 30, y: 50 }, workflow: 'whale/gamma-iv.md', checks: ['Gamma IV Skew', 'Large Print Flow', 'Dark-Pool Delta'], desc: 'Monitors large-print institutional skew and implied-volatility gamma positioning.' },
+      { id: 'sniper', num: '06', name: 'Sniper-X',   role: 'OB-FVG / VWAP Limit',   color: '#ffb800', side: 'right', enabled: true, deskPos: { x: 50, y: 82 }, holoPos: { x: 50, y: 70 }, workflow: 'sniper/ob-fvg-vwap.md', checks: ['Spread <= Cap %', 'Discount/Premium VWAP', 'OB+FVG Retest'], desc: 'Executes fast post-only entries inside the OB+FVG retest zone in Discount (Longs) or Premium (Shorts) relative to VWAP & EMA(9).' },
+      { id: 'cro',    num: '07', name: 'CRO-Boss',   role: 'Risk & 0.5R',      color: '#ff3366', side: 'right', enabled: true, deskPos: { x: 84, y: 82 }, holoPos: { x: 68, y: 66 }, workflow: 'cro/0.5r-killswitch.md', checks: ['Enabled Consensus', '0.5R Sizing', 'Kill Switch Guard'], desc: 'Enforces 0.5R risk sizing, unanimous enabled-agent confluence, BE lock at +0.5R, 50% partial at +1.0R, and Kill Switch protection.' },
+      { id: 'kb',     num: 'KB', name: 'Knowledge',  role: 'Read By All',      color: '#38bdf8', side: 'right', enabled: true, deskPos: { x: 50, y: 50 }, holoPos: { x: 50, y: 50 }, workflow: 'kb/scalp-playbook.md', checks: ['SMC Scalp Rules', 'Slippage Specs', 'Audit Memory'], desc: 'Shared institutional knowledge base containing the Liquidity Sweep + MSS + OB-FVG Scalp Playbook read by all enabled agents.' }
+    ];
+
+    const APP_STATE = {
+      activeSymbol: 'BTCUSDT',
+      viewMode: 'constellation',
+      selectedAgentId: 'regime',
+      signOffMode: 'agent',
+      gates: { preset: 'balanced', minProb: 70, atrMult: 1.12, rsiLow: 30, rsiHigh: 70, maxSpreadPct: 0.035, newsBlackout: false },
+      broker: { mode: 'demo', exchange: 'Exness', accountNumber: '204891032', server: 'Exness-MT5Trial8', googleLinked: false, connected: true, currency: 'USD', sizingMode: 'lot', lotSize: 0.01, riskAmount: 10, startEquity: 500, equity: 500, dailyPnl: 0, maxDrawdownPct: 0, wins: 0, losses: 0, totalProfit: 0, totalLoss: 0, killSwitchPct: 5.0, killSwitchTripped: false, openPositions: [], maxConcurrentPositions: 5, tradeHistory: [] },
+      activeProcessingAgentId: null,
+      lockBusy: false,
+      ai: { provider: 'local', apiKey: '' },
+      autopilot: { running: false, startedAt: null, uptimeTimer: null, totalScans: 0, scanIndex: 0, scanAllPairs: true, autoRecoverKillSwitch: false, ksCooldownUntil: 0 },
+      pendingSignal: null,
+      equityHistory: [500, 500],
+      auditLog: [],
+      agentStates: {},
+      markets: {
+        BTCUSDT: { symbol: 'BTCUSDT', name: 'Bitcoin', krakenPair: 'XBTUSD', price: 68420.50, prevPrice: 68390.00, change24h: 2.14, spreadPct: 0.011, rsi: 56.8, atrRatio: 1.24, ema20: 68290.00, source: 'LIVE', history: [] },
+        ETHUSDT: { symbol: 'ETHUSDT', name: 'Ethereum', krakenPair: 'ETHUSD', price: 3542.80, prevPrice: 3538.10, change24h: 1.68, spreadPct: 0.015, rsi: 54.2, atrRatio: 1.18, ema20: 3531.00, source: 'LIVE', history: [] },
+        SOLUSDT: { symbol: 'SOLUSDT', name: 'Solana', krakenPair: 'SOLUSD', price: 158.45, prevPrice: 157.90, change24h: 3.42, spreadPct: 0.021, rsi: 61.5, atrRatio: 1.35, ema20: 157.10, source: 'LIVE', history: [] },
+        XAUUSD:  { symbol: 'XAUUSD',  name: 'Gold Spot', krakenPair: 'PAXGUSD', price: 2368.40, prevPrice: 2366.80, change24h: 0.74, spreadPct: 0.014, rsi: 53.1, atrRatio: 1.15, ema20: 2363.50, source: 'LIVE', history: [] },
+        EURUSD:  { symbol: 'EURUSD',  name: 'Euro / USD', krakenPair: 'EURUSD', price: 1.0864, prevPrice: 1.0861, change24h: 0.22, spreadPct: 0.009, rsi: 51.8, atrRatio: 1.08, ema20: 1.0858, source: 'LIVE', history: [] }
+      }
+    };
+
+    AGENTS.forEach(a => {
+      APP_STATE.agentStates[a.id] = { vote: a.id === 'kb' ? 'SYNCED' : 'WAIT', confidence: a.id === 'kb' ? 100 : 0, pass: true, reason: 'Standing by' };
+    });
+
+    Object.values(APP_STATE.markets).forEach(m => {
+      let p = m.price * 0.996;
+      for (let i = 0; i < 42; i++) {
+        p = p * (1 + (Math.sin(i * 0.42) * 0.0007 + 0.0001));
+        m.history.push(Number(p.toFixed(m.symbol === 'EURUSD' ? 5 : 2)));
+      }
+      m.history[m.history.length - 1] = m.price;
+      m.ema9 = m.price * 0.9992;
+      m.ema21 = m.price * 0.9985;
+      m.vwap = m.price * 0.9990;
+    });
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function fmtMoney(usdVal, includeSign = true) {
+      const mult = APP_STATE.broker.currency === 'AED' ? AED_PER_USD : 1;
+      const sym = APP_STATE.broker.currency === 'AED' ? 'AED ' : '$';
+      const val = usdVal * mult;
+      const absStr = Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (!includeSign) return `${sym}${absStr}`;
+      return `${val >= 0 ? '+' : '-'}${sym}${absStr}`;
+    }
+
+    function fmtPrice(price, symbol) {
+      const dec = symbol === 'EURUSD' ? 5 : (symbol === 'SOLUSDT' ? 3 : 2);
+      return Number(price).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function curSym() { return APP_STATE.broker.currency === 'AED' ? 'AED ' : '$'; }
+
+    // =========================================================================
+    // 2. INSTITUTIONAL SCALP ANALYZER (LIQ SWEEP + MSS + OB/FVG + VWAP/EMA9)
+    // =========================================================================
+    function analyzeInstitutionalScalp(m) {
+      const hist = m.history;
+      const n = hist.length;
+      if (n < 12) {
+        const cur = m.price;
+        const minStop = cur * 0.0042;
+        const rawRisk = minStop;
+        const sl = cur - rawRisk;
+        const tp1 = cur + rawRisk * 1.0;
+        const tp2 = cur + rawRisk * 2.8;
+        return { direction: 'LONG', score: 50, sweepDetected: false, mssDetected: false, obFvgDetected: false, vwapTrigger: false, sl, tp1, tp2, riskDist: rawRisk };
+      }
+
+      const cur = m.price;
+      const p1 = hist[n - 2], p2 = hist[n - 3], p3 = hist[n - 4];
+      const lookback = hist.slice(Math.max(0, n - 18), n - 3);
+      const swingHigh = Math.max(...lookback);
+      const swingLow = Math.min(...lookback);
+      const recentHigh = Math.max(p1, p2, p3);
+      const recentLow = Math.min(p1, p2, p3);
+
+      const ema9 = m.ema9 || m.ema20;
+      const ema21 = m.ema21 || m.ema20;
+      const vwap = m.vwap || m.ema20;
+      const direction = (cur >= ema9 && ema9 >= ema21) || cur >= m.ema20 ? 'LONG' : 'SHORT';
+
+      const bullSweep = recentLow <= swingLow * 1.0008 && cur > swingLow;
+      const bearSweep = recentHigh >= swingHigh * 0.9992 && cur < swingHigh;
+      const sweepDetected = direction === 'LONG' ? bullSweep : bearSweep;
+
+      const impulsePct = Math.abs(cur - p3) / Math.max(1e-6, p3);
+      const mssDetected = (direction === 'LONG' && cur > p1 && p1 >= p2 && impulsePct >= 0.00055) ||
+                          (direction === 'SHORT' && cur < p1 && p1 <= p2 && impulsePct >= 0.00055);
+
+      const zoneMid = (vwap + ema9) * 0.5;
+      const distToZone = Math.abs(cur - zoneMid) / Math.max(1e-6, cur);
+      const obFvgDetected = distToZone <= 0.0038 && m.atrRatio >= 1.0;
+
+      const vwapTrigger = direction === 'LONG'
+        ? (cur >= vwap * 0.9982 && cur <= vwap * 1.0042 && cur >= ema9 * 0.9985)
+        : (cur <= vwap * 1.0018 && cur >= vwap * 0.9958 && cur <= ema9 * 1.0015);
+
+      let score = 42;
+      if (sweepDetected) score += 16;
+      if (mssDetected) score += 15;
+      if (obFvgDetected) score += 15;
+      if (vwapTrigger) score += 12;
+
+      const minStop = cur * 0.0042;
+      const rawRisk = direction === 'LONG' ? Math.max(minStop, (cur - Math.min(recentLow, swingLow)) * 1.15) : Math.max(minStop, (Math.max(recentHigh, swingHigh) - cur) * 1.15);
+      const sl = direction === 'LONG' ? cur - rawRisk : cur + rawRisk;
+      const tp1 = direction === 'LONG' ? cur + rawRisk * 1.0 : cur - rawRisk * 1.0;
+      const tp2 = direction === 'LONG' ? cur + rawRisk * 2.8 : cur - rawRisk * 2.8;
+
+      return {
+        direction,
+        score: Math.min(99, score),
+        sweepDetected,
+        sweepLabel: sweepDetected ? (direction === 'LONG' ? 'SSL Swept' : 'BSL Swept') : 'Scanning Pool',
+        mssDetected,
+        mssLabel: mssDetected ? (direction === 'LONG' ? 'Bull MSS' : 'Bear MSS') : 'No Impulse',
+        obFvgDetected,
+        obFvgLabel: obFvgDetected ? 'OB+FVG Zone' : 'Away from OB',
+        vwapTrigger,
+        vwapLabel: vwapTrigger ? (direction === 'LONG' ? 'Discount VWAP' : 'Premium VWAP') : 'Mid-Range',
+        sl, tp1, tp2, riskDist: rawRisk
+      };
+    }
+
+    function renderScalpReadinessBar() {
+      const m = APP_STATE.markets[APP_STATE.activeSymbol];
+      if (!m) return;
+      const sc = m.scalp || analyzeInstitutionalScalp(m);
+      m.scalp = sc;
+
+      const setPill = (id, ok, text) => {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = ok
+          ? 'px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-bold'
+          : 'px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400';
+      };
+
+      setPill('scalp-pill-sweep', sc.sweepDetected, `1. ${sc.sweepLabel}`);
+      setPill('scalp-pill-mss', sc.mssDetected, `2. ${sc.mssLabel}`);
+      setPill('scalp-pill-obfvg', sc.obFvgDetected, `3. ${sc.obFvgLabel}`);
+      setPill('scalp-pill-vwap', sc.vwapTrigger, `4. ${sc.vwapLabel}`);
+
+      const sb = $('scalp-score-badge');
+      if (sb) {
+        sb.textContent = `SETUP: ${sc.score}% (${sc.direction})`;
+        sb.className = sc.score >= 80
+          ? 'px-2 py-0.5 rounded bg-lime-500/20 border border-lime-400/60 text-lime-300 font-bold'
+          : 'px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold';
+      }
+    }
+
+    // =========================================================================
+    // 3. LIVE KRAKEN PRO FEED + AUTOMATIC FALLBACK ENGINE
+    // =========================================================================
+    async function pollLiveMarkets() {
+      const pairs = Object.values(APP_STATE.markets).map(m => m.krakenPair).join(',');
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(`https://api.kraken.com/0/public/Ticker?pair=${pairs}`, { signal: controller.signal });
+        clearTimeout(tid);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.error && json.error.length) throw new Error(json.error[0]);
+
+        const resultKeys = Object.keys(json.result || {});
+        Object.values(APP_STATE.markets).forEach(m => {
+          // Kraken returns canonical keys like XXBTZUSD / XETHZUSD / ZEURZUSD;
+          // match on the base currency code (e.g. 'XBT', 'ETH') ending in USD.
+          const base = m.krakenPair.replace(/USD$/, '');
+          const matchKey = resultKeys.find(k => k.includes(base) && /USD$/.test(k));
+          if (matchKey && json.result[matchKey]) {
+            const t = json.result[matchKey];
+            const last = parseFloat(t.c[0]);
+            const ask = parseFloat(t.a[0]);
+            const bid = parseFloat(t.b[0]);
+            const open24 = parseFloat(t.o);
+            if (last > 0) {
+              m.prevPrice = m.price;
+              m.price = last;
+              m.spreadPct = Number((((ask - bid) / last) * 100).toFixed(4));
+              m.change24h = open24 > 0 ? Number((((last - open24) / open24) * 100).toFixed(2)) : 0;
+              m.source = 'LIVE';
+              pushMarketTick(m, last);
+            }
+          }
+        });
+        $('feed-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        $('feed-label').textContent = 'LIVE KRAKEN FEED';
+      } catch (err) {
+        Object.values(APP_STATE.markets).forEach(m => {
+          const vol = m.symbol === 'EURUSD' ? 0.00025 : (m.symbol === 'XAUUSD' ? 0.0005 : 0.0011);
+          const delta = (Math.random() - 0.485) * vol;
+          m.prevPrice = m.price;
+          m.price = Number((m.price * (1 + delta)).toFixed(m.symbol === 'EURUSD' ? 5 : 2));
+          m.source = 'SIM';
+          pushMarketTick(m, m.price);
+        });
+        $('feed-dot').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        $('feed-label').textContent = 'SIMULATED TICK STREAM';
+      }
+
+      evaluateOpenPositionPnL();
+      renderTickerStrip();
+      renderScalpReadinessBar();
+      updateChart();
+      renderKPIs();
+    }
+
+    function pushMarketTick(m, price) {
+      m.history.push(price);
+      if (m.history.length > 50) m.history.shift();
+      const slice20 = m.history.slice(-20);
+      const slice9 = m.history.slice(-9);
+      const slice21 = m.history.slice(-21);
+      m.ema20 = slice20.reduce((a, b) => a + b, 0) / slice20.length;
+      m.ema9 = slice9.reduce((a, b) => a + b, 0) / slice9.length;
+      m.ema21 = slice21.reduce((a, b) => a + b, 0) / slice21.length;
+      const vwapSlice = m.history.slice(-24);
+      const vwapWeights = vwapSlice.length * (vwapSlice.length + 1) / 2;
+      m.vwap = vwapSlice.reduce((acc, v, idx) => acc + v * (idx + 1), 0) / vwapWeights;
+      const p3Ago = m.history[Math.max(0, m.history.length - 4)];
+      m.momentum3 = (price - p3Ago) / p3Ago;
+
+      let gains = 0, losses = 0;
+      for (let i = Math.max(1, m.history.length - 14); i < m.history.length; i++) {
+        const diff = m.history[i] - m.history[i - 1];
+        if (diff >= 0) gains += diff; else losses -= diff;
+      }
+      const rs = losses === 0 ? 100 : gains / losses;
+      m.rsi = Number((100 - (100 / (1 + rs))).toFixed(1));
+      const movePct = Math.abs(m.price - m.prevPrice) / m.prevPrice;
+      m.atrRatio = Number(Math.min(2.1, Math.max(0.88, 1.08 + movePct * 260)).toFixed(2));
+      m.scalp = analyzeInstitutionalScalp(m);
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO ENGINE (AMBIENT SYNTH + SPHERE SFX)
+    // =========================================================================
+    const AUDIO_ENGINE = { ctx: null, ambientOn: false, masterGain: null, timer: null };
+    const AGENT_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+
+    function ensureAudioContext() {
+      if (!AUDIO_ENGINE.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        AUDIO_ENGINE.ctx = new AC();
+        AUDIO_ENGINE.masterGain = AUDIO_ENGINE.ctx.createGain();
+        AUDIO_ENGINE.masterGain.gain.value = 0.25;
+        AUDIO_ENGINE.masterGain.connect(AUDIO_ENGINE.ctx.destination);
+      }
+      if (AUDIO_ENGINE.ctx.state === 'suspended') AUDIO_ENGINE.ctx.resume();
+      return AUDIO_ENGINE.ctx;
+    }
+
+    function playSphereTone(freq = 440, duration = 0.14, type = 'sine', vol = 0.08) {
+      const ctx = ensureAudioContext();
+      if (!ctx || !AUDIO_ENGINE.masterGain) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(AUDIO_ENGINE.masterGain);
+      osc.start();
+      osc.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    function toggleAmbientSynth() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      AUDIO_ENGINE.ambientOn = !AUDIO_ENGINE.ambientOn;
+      $('toggle-ambient-btn').textContent = AUDIO_ENGINE.ambientOn ? '🔊 Ambient Synth: ON' : '🔊 Ambient Synth: OFF';
+      clearInterval(AUDIO_ENGINE.timer);
+      if (AUDIO_ENGINE.ambientOn) {
+        const chord = [130.81, 196.00, 246.94, 293.66, 329.63];
+        let step = 0;
+        AUDIO_ENGINE.timer = setInterval(() => {
+          if (!AUDIO_ENGINE.ambientOn) return;
+          playSphereTone(chord[step % chord.length], 0.9, 'sine', 0.045);
+          step++;
+        }, 1200);
+      }
+    }
+
+    // =========================================================================
+    // 5. UNLOCKED MULTI-POSITION PnL, TRAILING & CONTINUOUS EXECUTION
+    // =========================================================================
+    function computeNotionalUsd(symbol, price, stopDistPct) {
+      const b = APP_STATE.broker;
+      if (b.sizingMode === 'lot') {
+        const contractSize = symbol === 'BTCUSDT' ? 1 : (symbol === 'ETHUSDT' ? 10 : (symbol === 'SOLUSDT' ? 100 : (symbol === 'XAUUSD' ? 100 : 100000)));
+        return b.lotSize * contractSize * price;
+      }
+      const riskUsd = b.currency === 'AED' ? (b.riskAmount / AED_PER_USD) : b.riskAmount;
+      return riskUsd / Math.max(0.002, stopDistPct);
+    }
+
+    function evaluateOpenPositionPnL() {
+      const positions = APP_STATE.broker.openPositions;
+      if (!positions || !positions.length) return;
+      const toClose = [];
+
+      positions.forEach(pos => {
+        const m = APP_STATE.markets[pos.symbol];
+        if (!m) return;
+        const activeShare = pos.partialTaken ? 0.5 : 1.0;
+        const diffPct = pos.side === 'LONG' ? (m.price - pos.entry) / pos.entry : (pos.entry - m.price) / pos.entry;
+        const rawUsdPnl = pos.notionalUsd * activeShare * diffPct;
+        pos.unrealizedPnl = rawUsdPnl;
+
+        const rMultiple = pos.riskDist > 0 ? (pos.side === 'LONG' ? (m.price - pos.entry) : (pos.entry - m.price)) / pos.riskDist : 0;
+        pos.peakPrice = pos.side === 'LONG' ? Math.max(pos.peakPrice || pos.entry, m.price) : Math.min(pos.peakPrice || pos.entry, m.price);
+
+        // Stage 1: Breakeven Lock at +0.5R
+        if (rMultiple >= 0.5 && !pos.beLocked) {
+          pos.beLocked = true;
+          pos.sl = pos.side === 'LONG' ? pos.entry + pos.riskDist * 0.12 : pos.entry - pos.riskDist * 0.12;
+          showToast(`${pos.symbol}: Breakeven Locked (+0.12R)`);
+        }
+
+        // Stage 2: Bank 50% Partial Profit at +1.0R and let 50% runner trail
+        if (rMultiple >= 1.0 && !pos.partialTaken) {
+          pos.partialTaken = true;
+          pos.bankedPnl = pos.notionalUsd * 0.5 * diffPct;
+          const banked = pos.bankedPnl;
+          APP_STATE.broker.equity += banked;
+          APP_STATE.broker.dailyPnl += banked;
+          APP_STATE.broker.totalProfit += Math.max(0, banked);
+          // Don't increment wins here - wait for final close to count the full position outcome
+          APP_STATE.broker.tradeHistory.unshift({
+            time: new Date().toLocaleTimeString(), symbol: pos.symbol, side: pos.side,
+            entry: pos.entry, exit: m.price, pnl: banked, outcome: '50% PARTIAL (+1.0R)'
+          });
+          renderTradeHistory(); updateEquitySparkline(); saveSessionState(); renderKPIs();
+          showToast(`${pos.symbol}: 50% Profit Banked (${fmtMoney(banked)})`);
+        }
+
+        // Stage 3: Ratcheting Trail in Profit (0.55R behind peak)
+        if (rMultiple >= 0.85) {
+          const trailSl = pos.side === 'LONG' ? pos.peakPrice - pos.riskDist * 0.55 : pos.peakPrice + pos.riskDist * 0.55;
+          if ((pos.side === 'LONG' && trailSl > pos.sl) || (pos.side === 'SHORT' && trailSl < pos.sl)) {
+            pos.sl = trailSl;
+          }
+        }
+
+        const hitTP = pos.side === 'LONG' ? m.price >= pos.tp : m.price <= pos.tp;
+        const hitSL = pos.side === 'LONG' ? m.price <= pos.sl : m.price >= pos.sl;
+        if (hitTP || hitSL) {
+          const outcome = hitTP ? 'RUNNER TP (+2.8R)' : (pos.partialTaken ? 'TRAIL PROFIT EXIT' : (pos.beLocked ? 'BE/TRAIL WIN' : 'SL HIT (-1.0R)'));
+          toClose.push({ id: pos.id, outcome });
+        }
+      });
+
+      toClose.forEach(item => closeOpenPosition(item.outcome, item.id));
+      renderBlotter();
+    }
+
+    function closeOpenPosition(reasonLabel = 'MANUAL CLOSE', posId = null) {
+      const positions = APP_STATE.broker.openPositions;
+      if (!positions || !positions.length) return;
+      const idx = posId ? positions.findIndex(p => p.id === posId) : 0;
+      if (idx === -1) return;
+      const pos = positions[idx];
+
+      const runnerPnl = pos.unrealizedPnl || 0;
+      const bankedPnl = pos.bankedPnl || 0;
+      const feeCost = pos.notionalUsd * 0.0004;
+      const totalPnl = bankedPnl + runnerPnl - feeCost;
+      APP_STATE.broker.equity += totalPnl;
+      APP_STATE.broker.dailyPnl += totalPnl;
+      if (totalPnl >= 0) { APP_STATE.broker.wins++; APP_STATE.broker.totalProfit += totalPnl; }
+      else { APP_STATE.broker.losses++; APP_STATE.broker.totalLoss += Math.abs(totalPnl); }
+
+      const ddPct = Math.max(0, ((APP_STATE.broker.startEquity - APP_STATE.broker.equity) / APP_STATE.broker.startEquity) * 100);
+      APP_STATE.broker.maxDrawdownPct = Math.max(APP_STATE.broker.maxDrawdownPct, ddPct);
+
+      if (ddPct >= APP_STATE.broker.killSwitchPct) {
+        APP_STATE.broker.killSwitchTripped = true;
+        if (APP_STATE.autopilot.autoRecoverKillSwitch) {
+          APP_STATE.autopilot.ksCooldownUntil = Date.now() + 15 * 60 * 1000;
+          showToast('KILL SWITCH PAUSED: Auto-recovering in 15m (Infinite Loop Armed)');
+        } else {
+          stopAutopilot();
+          showToast(`KILL SWITCH TRIPPED: Drawdown ${ddPct.toFixed(2)}%`);
+        }
+      }
+
+      const exitPrice = APP_STATE.markets[pos.symbol]?.price || pos.entry;
+      APP_STATE.broker.tradeHistory.unshift({
+        time: new Date().toLocaleTimeString(),
+        symbol: pos.symbol,
+        side: pos.side,
+        entry: pos.entry,
+        exit: exitPrice,
+        pnl: totalPnl,
+        outcome: reasonLabel
+      });
+      addAuditEntry({ symbol: pos.symbol, feedType: APP_STATE.markets[pos.symbol]?.source || 'SIM', direction: pos.side, confidence: 100, passedCount: 7, status: 'EXECUTED', reason: `Closed ${pos.side} (${reasonLabel}): ${fmtMoney(totalPnl)}`, votes: [] });
+      positions.splice(idx, 1);
+      renderBlotter();
+      renderTradeHistory();
+      updateEquitySparkline();
+      saveSessionState();
+      renderKPIs();
+    }
+
+    function closeAllOpenPositions() {
+      // Iterate over a copy to avoid issues if closeOpenPosition early-returns
+      const positions = [...APP_STATE.broker.openPositions];
+      for (const pos of positions) {
+        closeOpenPosition('CLOSE ALL', pos.id);
+      }
+    }
+
+    function executeTradeSignal(sig) {
+      const b = APP_STATE.broker;
+      if (b.openPositions.length >= b.maxConcurrentPositions) {
+        closeOpenPosition('CAPACITY ROTATE', b.openPositions[0].id);
+      }
+      b.openPositions.unshift({
+        id: 'pos_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        symbol: sig.symbol, side: sig.side, entry: sig.entry, sl: sig.sl, tp: sig.tp,
+        riskDist: sig.riskDist, notionalUsd: sig.notionalUsd, lotLabel: sig.lotLabel,
+        beLocked: false, partialTaken: false, peakPrice: sig.entry, unrealizedPnl: 0, openedAt: new Date().toLocaleTimeString()
+      });
+      APP_STATE.pendingSignal = null;
+      renderSignoffBox();
+      renderBlotter();
+      renderKPIs();
+      triggerSphereExplosion();
+      showToast(`Executed ${sig.side} ${sig.symbol} (${sig.lotLabel}) • Active: ${b.openPositions.length}/${b.maxConcurrentPositions}`);
+    }
+
+    // =========================================================================
+    // 6. MODULAR AGENT EVALUATION & UNLOCKED INFINITE LOOP
+    // =========================================================================
+    async function runSevenAgentLock(overrideSymbol = null) {
+      if (APP_STATE.lockBusy) return;
+
+      if (APP_STATE.broker.killSwitchTripped) {
+        if (APP_STATE.autopilot.autoRecoverKillSwitch && Date.now() >= APP_STATE.autopilot.ksCooldownUntil) {
+          APP_STATE.broker.killSwitchTripped = false;
+          APP_STATE.broker.maxDrawdownPct = 0;
+          renderKPIs();
+          showToast('Kill Switch 15m Cooldown Complete — Infinite Loop Resumed');
+        } else {
+          return;
+        }
+      }
+
+      APP_STATE.lockBusy = true;
+      try {
+        const targetSym = overrideSymbol || APP_STATE.activeSymbol;
+        const m = APP_STATE.markets[targetSym];
+        const g = APP_STATE.gates;
+        const sc = m.scalp || analyzeInstitutionalScalp(m);
+        m.scalp = sc;
+
+        const ema9 = m.ema9 || m.ema20, ema21 = m.ema21 || m.ema20;
+        const trendDir = sc.direction;
+        const dualEmaAligned = (trendDir === 'LONG' && ema9 >= ema21) || (trendDir === 'SHORT' && ema9 <= ema21);
+        const regimeProb = Math.min(97, Math.max(58, Math.round((dualEmaAligned ? 72 : 60) + Math.abs((m.price - m.ema20) / m.ema20) * 8500 + (m.atrRatio - 1) * 15)));
+        const rsiOk = m.rsi >= g.rsiLow && m.rsi <= g.rsiHigh;
+        const atrOk = m.atrRatio >= g.atrMult;
+        const spreadOk = m.spreadPct <= g.maxSpreadPct;
+        const macroOk = !g.newsBlackout;
+        const mom3 = m.momentum3 || 0;
+        const whaleAligned = trendDir === 'LONG' ? mom3 >= -0.0005 : mom3 <= 0.0005;
+
+        const liqPass = atrOk && (sc.sweepDetected || sc.mssDetected);
+        const flowPass = rsiOk && (sc.mssDetected || dualEmaAligned);
+        const sniperPass = spreadOk && (sc.obFvgDetected || sc.vwapTrigger);
+
+        const isEnabled = id => AGENTS.find(a => a.id === id)?.enabled !== false;
+
+        const rawVotes = [
+          { id: 'regime', name: 'RegimeBot', vote: (regimeProb >= g.minProb && dualEmaAligned) ? trendDir : 'NEUTRAL', confidence: regimeProb, pass: regimeProb >= g.minProb && dualEmaAligned, reason: `EMA9/21 ${dualEmaAligned ? 'Aligned' : 'Cross'} • Prob ${regimeProb}%` },
+          { id: 'macro',  name: 'MacroPulse', vote: macroOk ? trendDir : 'VETO', confidence: macroOk ? 91 : 99, pass: macroOk, reason: macroOk ? 'Macro & Session clear' : 'News Blackout ON' },
+          { id: 'flow',   name: 'FlowSpec',   vote: flowPass ? trendDir : 'VETO', confidence: flowPass ? 88 : 48, pass: flowPass, reason: `${sc.mssLabel} • RSI=${m.rsi.toFixed(1)}` },
+          { id: 'liq',    name: 'LiqHunter',  vote: liqPass ? trendDir : 'NEUTRAL', confidence: liqPass ? 92 : 52, pass: liqPass, reason: `${sc.sweepLabel} • ATR=${m.atrRatio.toFixed(2)}x` },
+          { id: 'whale',  name: 'WhaleNet',   vote: whaleAligned ? trendDir : 'NEUTRAL', confidence: whaleAligned ? 87 : 54, pass: whaleAligned, reason: whaleAligned ? 'Institutional impulse aligned' : 'Counter-impulse skew' },
+          { id: 'sniper', name: 'Sniper-X',   vote: sniperPass ? trendDir : 'VETO', confidence: sniperPass ? 94 : 44, pass: sniperPass, reason: `${sc.obFvgLabel} • ${sc.vwapLabel}` },
+          { id: 'cro',    name: 'CRO-Boss',   vote: 'EVAL', confidence: 95, pass: true, reason: '0.5R Unlocked Continuous Sizing' }
+        ];
+
+        const votes = rawVotes.map(v => {
+          if (!isEnabled(v.id)) {
+            return { ...v, vote: 'OFF', confidence: 0, pass: true, bypassed: true, reason: 'Agent Disabled (Bypassed)' };
+          }
+          return { ...v, bypassed: false };
+        });
+
+        const activePreCro = votes.slice(0, 6).filter(v => !v.bypassed);
+        const preCroPass = activePreCro.length > 0 && activePreCro.every(v => v.pass && v.vote === trendDir);
+        const sameSymbolCount = APP_STATE.broker.openPositions.filter(p => p.symbol === m.symbol).length;
+
+        if (!votes[6].bypassed) {
+          votes[6].pass = preCroPass && sameSymbolCount < 3;
+          votes[6].vote = votes[6].pass ? trendDir : 'VETO';
+          votes[6].reason = sameSymbolCount >= 3
+            ? `Max 3 stacked positions reached on ${m.symbol}`
+            : (preCroPass ? `Unlocked Consensus (${activePreCro.length}/${activePreCro.length}) -> 0.5R Fired` : 'Awaiting enabled agent alignment');
+        }
+
+        const activeAgentsList = votes.filter(v => !v.bypassed);
+        const passedCount = activeAgentsList.filter(v => v.pass).length;
+        const requiredCount = Math.max(1, activeAgentsList.length);
+        const allRequirementsMet = activeAgentsList.length > 0 && activeAgentsList.every(v => v.pass);
+        const avgConf = activeAgentsList.length
+          ? Math.round(activeAgentsList.reduce((s, v) => s + v.confidence, 0) / activeAgentsList.length)
+          : 0;
+
+        if (allRequirementsMet && APP_STATE.activeSymbol !== m.symbol) {
+          APP_STATE.activeSymbol = m.symbol;
+          renderTickerStrip();
+          renderScalpReadinessBar();
+          updateChart();
+        }
+
+        const stepDelay = APP_STATE.autopilot.running ? 70 : 135;
+        const hudTitle = $('sphere-hud-title');
+        const hudSub = $('sphere-hud-sub');
+        const holoEl = $('holo-table-status');
+
+        if (isEnabled('kb')) {
+          APP_STATE.agentStates.kb = { vote: 'SYNCING', confidence: 100, pass: true, reason: 'Reading SMC Scalp Playbook...' };
+          APP_STATE.activeProcessingAgentId = 'kb';
+          renderDepartments(); renderOfficeActors();
+          await new Promise(r => setTimeout(r, stepDelay));
+          APP_STATE.agentStates.kb = { vote: 'SYNCED', confidence: 100, pass: true, reason: 'Sweep + OB-FVG + 0.5R rules verified' };
+        } else {
+          APP_STATE.agentStates.kb = { vote: 'OFF', confidence: 0, pass: true, reason: 'KB Disabled' };
+        }
+
+        for (let i = 0; i < votes.length; i++) {
+          const v = votes[i];
+          if (v.bypassed) {
+            APP_STATE.agentStates[v.id] = v;
+            renderDepartments(); renderOfficeActors();
+            continue;
+          }
+          APP_STATE.activeProcessingAgentId = v.id;
+          APP_STATE.agentStates[v.id] = { ...v, vote: 'SCAN', reason: 'Evaluating...' };
+          if (hudTitle && hudSub) {
+            hudTitle.textContent = `EVAL ${v.name.toUpperCase()}`;
+            hudSub.textContent = `SCANNING ${m.symbol}...`;
+          }
+          if (holoEl) holoEl.innerHTML = `SCANNING<br/>${v.name}`;
+          $('constellation-status-line').textContent = `${v.name} scanning ${m.symbol} (${sc.score}% scalp score)...`;
+          playSphereTone(AGENT_NOTES[i % AGENT_NOTES.length], 0.10, 'triangle', 0.05);
+          renderDepartments(); renderOfficeActors();
+          await new Promise(r => setTimeout(r, stepDelay));
+          APP_STATE.agentStates[v.id] = v;
+          renderDepartments(); renderOfficeActors();
+        }
+
+        APP_STATE.activeProcessingAgentId = null;
+        $('regime-badge').textContent = `REGIME: ${trendDir} (${regimeProb}%)`;
+
+        if (hudTitle && hudSub) {
+          hudTitle.textContent = allRequirementsMet ? `LOCKED ${passedCount}/${requiredCount}` : `HOLD ${passedCount}/${requiredCount}`;
+          hudTitle.className = `text-[10px] font-mono-tech font-bold tracking-wider ${allRequirementsMet ? 'text-emerald-300' : 'text-rose-400'}`;
+          hudSub.textContent = `${m.symbol} ${trendDir}`;
+        }
+        if (holoEl) holoEl.innerHTML = allRequirementsMet ? `FIRED ${passedCount}/${requiredCount}<br/>${trendDir} ${m.symbol}` : `HOLD (${passedCount}/${requiredCount})<br/>${m.symbol}`;
+        $('constellation-status-line').textContent = allRequirementsMet
+          ? `${passedCount}/${requiredCount} Active Agents Met Requirements on ${m.symbol} (${trendDir}) • Continuous Loop Active`
+          : `Waiting (${passedCount}/${requiredCount} active agents aligned) on ${m.symbol}`;
+
+        if (allRequirementsMet) {
+          const stopDistPct = Math.max(0.0042, Math.abs(m.price - sc.sl) / m.price);
+          const riskDist = Math.abs(m.price - sc.sl);
+          const notionalUsd = computeNotionalUsd(m.symbol, m.price, stopDistPct);
+          const lotLabel = APP_STATE.broker.sizingMode === 'lot' ? `${APP_STATE.broker.lotSize.toFixed(2)} lot` : `${curSym()}${APP_STATE.broker.riskAmount}`;
+          const sig = { symbol: m.symbol, side: trendDir, entry: m.price, riskDist, notionalUsd, lotLabel, sl: sc.sl, tp: sc.tp2 };
+          // Respect sign-off mode even during autopilot: manual_on = always require sign-off, manual_off = always auto, agent = CRO-GateBot rules
+          const gateBotAutoExec = APP_STATE.signOffMode === 'manual_off' || (APP_STATE.signOffMode === 'agent' && avgConf >= 80 && m.spreadPct <= g.maxSpreadPct * 0.9);
+          if (!gateBotAutoExec) {
+            APP_STATE.pendingSignal = sig;
+            const why = APP_STATE.signOffMode === 'agent' ? `CRO-GateBot staged (${avgConf}% conf)` : 'Manual Gate ON';
+            if ($('gatebot-status-line')) $('gatebot-status-line').textContent = `🤖 CRO-GateBot: Holding for your sign-off (${avgConf}% conf)`;
+            addAuditEntry({ symbol: m.symbol, feedType: m.source, direction: trendDir, confidence: avgConf, passedCount, status: 'STAGED', reason: `${why}: ${trendDir} Scalp @ ${fmtPrice(m.price, m.symbol)}`, votes });
+            showToast(`Requirements Met (${passedCount}/${requiredCount}) — Approve in Sign-Off`);
+          } else {
+            if ($('gatebot-status-line')) $('gatebot-status-line').textContent = `🤖 CRO-GateBot: Unlocked Continuous Fire (${passedCount}/${requiredCount} active)`;
+            executeTradeSignal(sig);
+            addAuditEntry({ symbol: m.symbol, feedType: m.source, direction: trendDir, confidence: avgConf, passedCount, status: 'EXECUTED', reason: `Continuous Fire (${passedCount}/${requiredCount} active • ${avgConf}%): ${trendDir} @ ${fmtPrice(m.price, m.symbol)}`, votes });
+          }
+        } else {
+          const fails = activeAgentsList.filter(v => !v.pass).map(v => `${v.name}: ${v.reason}`).join(' | ');
+          addAuditEntry({ symbol: m.symbol, feedType: m.source, direction: trendDir, confidence: avgConf, passedCount, status: 'VETOED', reason: fails || 'No active agents enabled', votes });
+        }
+
+        renderDepartments(); renderSignoffBox(); renderInspector(); renderOfficeActors();
+      } catch (err) {
+        console.error('Agent cycle error:', err);
+      } finally {
+        APP_STATE.activeProcessingAgentId = null;
+        APP_STATE.lockBusy = false;
+      }
+    }
+
+    async function runInfiniteAutopilotCycle() {
+      if (!APP_STATE.autopilot.running) return;
+      const ap = APP_STATE.autopilot;
+      let targetSym = APP_STATE.activeSymbol;
+      if (ap.scanAllPairs) {
+        targetSym = SYMBOL_ORDER[ap.scanIndex % SYMBOL_ORDER.length];
+        ap.scanIndex++;
+      }
+      ap.totalScans++;
+      updateInfiniteTelemetryUI();
+      await runSevenAgentLock(targetSym);
+
+      if (APP_STATE.autopilot.running) {
+        setTimeout(runInfiniteAutopilotCycle, 1200);
+      }
+    }
+
+    function updateInfiniteTelemetryUI() {
+      const ap = APP_STATE.autopilot;
+      const pill = $('autopilot-status-pill');
+      if (pill) {
+        pill.textContent = ap.running ? 'INFINITE LOOP ACTIVE' : 'IDLE';
+        pill.className = ap.running
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-mono-tech bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 animate-pulse'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-mono-tech bg-slate-800 text-slate-400';
+      }
+      const upEl = $('autopilot-uptime');
+      if (upEl) {
+        const secs = ap.running && ap.startedAt ? Math.floor((Date.now() - ap.startedAt) / 1000) : 0;
+        const hh = String(Math.floor(secs / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        upEl.textContent = `Uptime: ${hh}:${mm}:${ss} • Scans: ${ap.totalScans}`;
+      }
+    }
+
+    function startAutopilot() {
+      if (APP_STATE.autopilot.running) return;
+      if (APP_STATE.broker.killSwitchTripped && !APP_STATE.autopilot.autoRecoverKillSwitch) {
+        showToast('Kill Switch is Tripped — Reset Kill Switch or enable Auto-Recover');
+        return;
+      }
+      APP_STATE.autopilot.running = true;
+      APP_STATE.autopilot.startedAt = Date.now();
+      $('autopilot-btn').textContent = '⏹ Stop Infinite Loop';
+      $('autopilot-btn').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white shadow-[0_0_18px_rgba(255,51,102,0.45)]';
+      clearInterval(APP_STATE.autopilot.uptimeTimer);
+      APP_STATE.autopilot.uptimeTimer = setInterval(updateInfiniteTelemetryUI, 1000);
+      updateInfiniteTelemetryUI();
+      showToast('Infinite Multi-Fire Loop Started — Running Until You Stop It');
+      runInfiniteAutopilotCycle();
+    }
+
+    function stopAutopilot() {
+      APP_STATE.autopilot.running = false;
+      clearInterval(APP_STATE.autopilot.uptimeTimer);
+      $('autopilot-btn').textContent = '▶ Start Infinite Loop';
+      $('autopilot-btn').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-gradient-to-r from-lime-400 to-cyan-400 text-slate-950 hover:opacity-95 shadow-[0_0_18px_rgba(163,230,53,0.35)]';
+      updateInfiniteTelemetryUI();
+      showToast('Infinite Loop Stopped');
+    }
+
+    // =========================================================================
+    // 7. 3D PARTICLE SPHERE CANVAS ENGINE
+    // =========================================================================
+    const SPHERE_STATE = { rotX: 0.25, rotY: 0.4, drag: false, lx: 0, ly: 0, particles: [], bursts: [], projectedNodes: [] };
+    let projectedAgentNodes = [];
+
+    function initSphereParticles() {
+      SPHERE_STATE.particles = [];
+      for (let i = 0; i < 150; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        SPHERE_STATE.particles.push({
+          x: Math.sin(phi) * Math.cos(theta),
+          y: Math.sin(phi) * Math.sin(theta),
+          z: Math.cos(phi),
+          size: Math.random() * 1.6 + 0.7
+        });
+      }
+    }
+
+    function spawnSphereBurst(x, y, color) {
+      for (let i = 0; i < 18; i++) {
+        if (SPHERE_STATE.bursts.length > 90) SPHERE_STATE.bursts.shift();
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.2 + Math.random() * 2.8;
+        SPHERE_STATE.bursts.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1, color });
+      }
+    }
+
+    function triggerSphereExplosion() {
+      const c = $('constellation-sphere-canvas');
+      if (!c) return;
+      spawnSphereBurst(c.width / 2, c.height / 2, '#a3e635');
+      spawnSphereBurst(c.width / 2, c.height / 2, '#00f0ff');
+    }
+
+    function renderSphereFrame() {
+      const canvas = $('constellation-sphere-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height))) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2;
+      const radius = Math.min(w, h) * 0.36;
+
+      ctx.clearRect(0, 0, w, h);
+      if (!SPHERE_STATE.drag) SPHERE_STATE.rotY += 0.0045;
+
+      const cosY = Math.cos(SPHERE_STATE.rotY), sinY = Math.sin(SPHERE_STATE.rotY);
+      const cosX = Math.cos(SPHERE_STATE.rotX), sinX = Math.sin(SPHERE_STATE.rotX);
+
+      // Ambient Sphere Mesh Dots
+      SPHERE_STATE.particles.forEach(p => {
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.z * cosY + p.x * sinY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + p.y * sinX;
+        const scale = 2.2 / (2.2 - z2);
+        const px = cx + x1 * radius * scale;
+        const py = cy + y2 * radius * scale;
+        ctx.fillStyle = z2 > 0 ? 'rgba(0, 240, 255, 0.35)' : 'rgba(148, 163, 184, 0.12)';
+        ctx.beginPath();
+        ctx.arc(px, py, p.size * scale, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Project 8 Agent + KB Nodes around Sphere
+      projectedAgentNodes = AGENTS.map((ag, idx) => {
+        const angle = (idx / AGENTS.length) * Math.PI * 2 + SPHERE_STATE.rotY * 0.7;
+        const elev = ((idx % 3) - 1) * 0.45;
+        const nx = Math.cos(angle) * Math.cos(elev);
+        const ny = Math.sin(elev);
+        const nz = Math.sin(angle) * Math.cos(elev);
+        const scale = 2.4 / (2.4 - nz);
+        return { agent: ag, px: cx + nx * radius * 1.15 * scale, py: cy + ny * radius * 1.05 * scale, z: nz };
+      });
+
+      projectedAgentNodes.forEach(item => {
+        const a = item.agent;
+        const st = APP_STATE.agentStates[a.id];
+        const isSel = a.id === APP_STATE.selectedAgentId;
+        const isAct = a.id === APP_STATE.activeProcessingAgentId;
+        const isOff = !a.enabled;
+        const col = isOff ? '#475569' : (isAct ? '#00f0ff' : (st.pass ? a.color : '#ff3366'));
+        const depthAlpha = (isOff ? 0.35 : 1) * Math.max(0.4, Math.min(1, (item.z + 1.2) * 0.5));
+
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = isOff ? 0.12 : (isAct ? 0.95 : (isSel ? 0.7 : 0.24 * depthAlpha));
+        ctx.lineWidth = isAct ? 2.4 : (isSel ? 1.6 : 0.9);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(item.px, item.py); ctx.stroke();
+
+        ctx.globalAlpha = depthAlpha;
+        ctx.fillStyle = '#050811';
+        ctx.beginPath(); ctx.arc(item.px, item.py, isAct ? 15 : 12, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = isAct || isSel ? 2.2 : 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(a.num, item.px, item.py + 3);
+        ctx.fillStyle = isOff ? '#64748b' : '#e2e8f0';
+        ctx.font = '600 9px sans-serif';
+        ctx.fillText(a.name, item.px, item.py + 23);
+        ctx.globalAlpha = 1;
+      });
+
+      // Burst Particles
+      for (let i = SPHERE_STATE.bursts.length - 1; i >= 0; i--) {
+        const b = SPHERE_STATE.bursts[i];
+        b.x += b.vx; b.y += b.vy; b.life -= 0.03;
+        if (b.life <= 0) { SPHERE_STATE.bursts.splice(i, 1); continue; }
+        ctx.globalAlpha = b.life;
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      setTimeout(() => requestAnimationFrame(renderSphereFrame), 28);
+    }
+
+    // =========================================================================
+    // 8. UI RENDERERS (MODULAR ROSTER, OFFICE, CHARTS, BLOTTER, LOGS)
+    // =========================================================================
+    function renderTickerStrip() {
+      const el = $('ticker-strip');
+      if (!el) return;
+      el.innerHTML = SYMBOL_ORDER.map(sym => {
+        const m = APP_STATE.markets[sym];
+        const active = sym === APP_STATE.activeSymbol;
+        const up = m.change24h >= 0;
+        return `<button type="button" data-sym="${sym}" class="px-2.5 py-1 rounded-xl border text-left transition font-mono-tech ${active ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-slate-950/75 border-slate-800 text-slate-300 hover:border-slate-600'}">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold">
+            <span>${sym}</span>
+            <span class="text-[9px] ${up ? 'text-emerald-400' : 'text-rose-400'}">${up ? '+' : ''}${m.change24h.toFixed(2)}%</span>
+          </div>
+          <div class="text-[11px] text-cyan-200">${fmtPrice(m.price, sym)}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function renderDepartments() {
+      const strip = $('agent-mini-tabs');
+      if (strip) {
+        strip.innerHTML = AGENTS.map(a => {
+          const st = APP_STATE.agentStates[a.id];
+          const isRun = a.id === APP_STATE.activeProcessingAgentId;
+          const isSel = a.id === APP_STATE.selectedAgentId;
+          const isOff = !a.enabled;
+          const cls = isOff
+            ? 'border-slate-800/70 bg-slate-950/60 opacity-55'
+            : (isRun
+              ? 'border-cyan-400 bg-cyan-500/20 shadow-[0_0_14px_rgba(0,240,255,0.35)]'
+              : (isSel ? 'border-lime-400/80 bg-lime-500/10' : 'border-slate-800 bg-slate-900/85 hover:border-slate-600'));
+          const vCol = isOff ? 'text-slate-500' : (isRun ? 'text-cyan-300' : (st.pass ? 'text-emerald-300' : 'text-rose-400'));
+          const dotCls = isOff ? 'bg-slate-600' : (isRun ? 'bg-cyan-400 animate-ping' : (st.pass ? 'bg-emerald-400' : 'bg-rose-500'));
+          const barW = isOff ? 0 : (st.confidence ? Math.min(100, Math.max(8, st.confidence)) : (isRun ? 65 : 0));
+          const barCol = isRun ? '#00f0ff' : (st.pass ? a.color : '#ff3366');
+          return `<div data-dept-card="${a.id}" role="button" tabindex="0" class="agent-tab-btn cursor-pointer px-2.5 py-2 rounded-xl border ${cls} flex flex-col gap-1.5 text-[10px] font-mono-tech select-none">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}"></span>
+                <span class="font-bold shrink-0" style="color:${isOff ? '#64748b' : a.color}">${a.num}</span>
+                <span class="text-slate-100 font-semibold truncate">${a.name}</span>
+              </div>
+              <button type="button" data-toggle-agent="${a.id}" aria-label="Toggle ${a.name}" aria-pressed="${a.enabled}" class="agent-toggle-pill ${a.enabled ? 'on' : ''}" title="Enable or disable ${a.name}"></button>
+            </div>
+            <div class="flex items-center justify-between text-[9px]">
+              <span class="text-slate-400 truncate">${a.role}</span>
+              <span class="${vCol} font-bold shrink-0">${isOff ? 'OFF' : st.vote}${!isOff && st.confidence ? ' ' + st.confidence + '%' : ''}</span>
+            </div>
+            <span class="agent-conf-bar" style="width:${barW}%;background:${barCol}"></span>
+          </div>`;
+        }).join('');
+      }
+
+      const enabledCount = AGENTS.filter(a => a.enabled).length;
+      if ($('active-agents-count-badge')) {
+        $('active-agents-count-badge').textContent = `${enabledCount}/${AGENTS.length} ENABLED`;
+      }
+
+      const meter = $('confluence-meter');
+      if (meter) {
+        const segs = meter.querySelectorAll('.conf-seg');
+        AGENTS.slice(0, 7).forEach((a, idx) => {
+          const seg = segs[idx];
+          if (!seg) return;
+          const st = APP_STATE.agentStates[a.id];
+          const isRun = a.id === APP_STATE.activeProcessingAgentId;
+          seg.className = 'conf-seg ' + (!a.enabled ? '' : (isRun ? 'scan' : (st.vote === 'WAIT' ? '' : (st.pass ? 'pass' : 'veto'))));
+        });
+      }
+
+      const drawer = $('dept-details-drawer');
+      if (drawer) {
+        drawer.innerHTML = AGENTS.map(a => {
+          const st = APP_STATE.agentStates[a.id];
+          return `<div class="bg-slate-950/85 border border-slate-800 rounded-lg p-2 text-[10px] font-mono-tech">
+            <div class="flex justify-between font-bold" style="color:${a.color}"><span>${a.num} ${a.name}</span><span>${a.enabled ? st.vote : 'OFF'}</span></div>
+            <div class="text-slate-400 mt-0.5 truncate">${st.reason}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function renderOfficeActors() {
+      const desksLayer = $('office-desks-layer');
+      const actorsLayer = $('office-actors-layer');
+      if (!desksLayer || !actorsLayer) return;
+
+      desksLayer.innerHTML = AGENTS.filter(a => a.id !== 'kb').map(a => {
+        const hot = a.id === APP_STATE.activeProcessingAgentId;
+        return `<div class="office-desk ${hot ? 'desk-hot' : ''}" style="left:${a.deskPos.x}%;top:${a.deskPos.y}%">
+          <div class="text-[9px] font-mono-tech text-center pt-1 text-slate-400">${a.num} DESK</div>
+        </div>`;
+      }).join('');
+
+      actorsLayer.innerHTML = AGENTS.filter(a => a.id !== 'kb').map(a => {
+        const isActive = a.id === APP_STATE.activeProcessingAgentId;
+        const pos = isActive ? a.holoPos : a.deskPos;
+        return `<div data-actor-id="${a.id}" class="agent-actor sprite-bob text-center" style="left:${pos.x}%;top:${pos.y}%;opacity:${a.enabled ? 1 : 0.4}">
+          <div class="w-7 h-7 mx-auto rounded-lg border flex items-center justify-center font-mono-tech text-[10px] font-bold bg-slate-950" style="border-color:${a.color};color:${a.color}">
+            ${a.num}
+          </div>
+          <span class="px-1.5 py-0.2 rounded bg-slate-950/90 text-[9px] font-mono-tech text-white border border-slate-800">${a.name}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderInspector() {
+      const a = AGENTS.find(x => x.id === APP_STATE.selectedAgentId) || AGENTS[0];
+      const st = APP_STATE.agentStates[a.id];
+      $('inspector-badge').textContent = `${a.num} • ${a.name}`;
+      $('inspector-badge').style.color = a.color;
+      $('inspector-vote-pill').textContent = a.enabled ? st.vote : 'DISABLED';
+      $('inspector-workflow-file').textContent = a.workflow;
+      $('inspector-desc').textContent = a.desc;
+      $('inspector-checks').innerHTML = a.checks.map(c => `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono-tech text-slate-300">✓ ${c}</span>`).join('');
+      $('inspector-live-output').textContent = `Status: ${a.enabled ? 'ENABLED' : 'DISABLED'} • ${st.reason}`;
+    }
+
+    function renderKPIs() {
+      const b = APP_STATE.broker;
+      const openPnl = b.openPositions.reduce((s, p) => s + (p.unrealizedPnl || 0), 0);
+      const liveEq = b.equity + openPnl;
+      const totalDaily = b.dailyPnl + openPnl;
+      $('kpi-equity').textContent = fmtMoney(liveEq, false);
+      $('kpi-balance-sub').textContent = `Start: ${fmtMoney(b.startEquity, false)} (${b.currency})`;
+      $('quick-demo-val').textContent = fmtMoney(b.startEquity, false);
+      $('kpi-pnl').textContent = `${fmtMoney(totalDaily)} (${((totalDaily / b.startEquity) * 100).toFixed(2)}%)`;
+      $('kpi-pnl').className = `text-lg font-bold font-mono-tech mt-0.5 ${totalDaily >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      $('kpi-pnl-sub').textContent = `${fmtMoney(b.totalProfit)} / ${fmtMoney(-b.totalLoss)}`;
+      const totalTrades = b.wins + b.losses;
+      const wr = totalTrades > 0 ? Math.round((b.wins / totalTrades) * 100) : 0;
+      const pf = b.totalLoss > 0 ? (b.totalProfit / b.totalLoss).toFixed(2) : (b.totalProfit > 0 ? '9.99' : '0.00');
+      $('kpi-winrate').innerHTML = `${wr}% <span class="text-xs text-slate-400 font-normal">PF:${pf}</span>`;
+      $('kpi-wl-sub').textContent = `${b.wins}W / ${b.losses}L (${totalTrades} Trades)`;
+      $('kpi-risk').textContent = b.sizingMode === 'lot' ? `${b.lotSize.toFixed(2)} Lot` : `${curSym()}${b.riskAmount}`;
+      $('kpi-killswitch-label').textContent = `Kill Switch (${b.killSwitchPct}%)`;
+      $('kpi-killswitch').textContent = b.killSwitchTripped ? 'TRIPPED' : `ARMED (${b.maxDrawdownPct.toFixed(2)}%)`;
+      $('kpi-killswitch').className = `text-sm font-bold font-mono-tech mt-1 ${b.killSwitchTripped ? 'text-rose-400' : 'text-emerald-300'}`;
+      $('reset-killswitch-btn').classList.toggle('hidden', !b.killSwitchTripped);
+      $('trade-history-tab-btn').textContent = `Trade History (${b.tradeHistory.length})`;
+      $('active-positions-tab-btn').textContent = `Active Positions (${b.openPositions.length}/${b.maxConcurrentPositions})`;
+      $('close-all-positions-btn').classList.toggle('hidden', b.openPositions.length === 0);
+      $('broker-btn-label').textContent = `${b.mode.toUpperCase()} • ${fmtMoney(b.startEquity, false)}`;
+    }
+
+    function renderBlotter() {
+      const positions = APP_STATE.broker.openPositions;
+      const box = $('active-position-box');
+      const curM = APP_STATE.markets[APP_STATE.activeSymbol];
+      if (!positions || !positions.length) {
+        box.innerHTML = `<span>No active positions • <b class="text-cyan-300">${curM.symbol}</b> Market: <b class="text-white">${fmtPrice(curM.price, curM.symbol)}</b> • Unlocked Multi-Fire Ready</span>`;
+        return;
+      }
+      box.innerHTML = positions.map(pos => {
+        const pnl = pos.unrealizedPnl || 0;
+        const mktPrice = APP_STATE.markets[pos.symbol]?.price || pos.entry;
+        return `<div class="flex flex-wrap items-center justify-between gap-2 w-full pb-1.5 border-b border-slate-800/80 last:border-b-0 last:pb-0">
+          <div>
+            <span class="text-white font-bold">${pos.side} ${pos.symbol}</span> @ ${fmtPrice(pos.entry, pos.symbol)}
+            <span class="text-cyan-300 font-bold ml-1.5">Now: ${fmtPrice(mktPrice, pos.symbol)}</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-lime-500/15 text-lime-300 ml-1">${pos.partialTaken ? '50% RUNNER' : (pos.beLocked ? 'BE LOCK' : 'OPEN')}</span>
+            <span class="text-[10px] text-slate-400 block mt-0.5">Trail SL: ${fmtPrice(pos.sl, pos.symbol)} • TP: ${fmtPrice(pos.tp, pos.symbol)}</span>
+          </div>
+          <div class="flex items-center gap-2"><span class="font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(pnl)}</span>
+          <button type="button" data-close-pos-id="${pos.id}" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/60 text-rose-200 text-[10px]">Close</button></div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderTradeHistory() {
+      const box = $('trade-history-box');
+      const list = APP_STATE.broker.tradeHistory;
+      if (!list.length) {
+        box.innerHTML = '<div class="text-slate-500 text-center py-2">No closed trades yet.</div>';
+        return;
+      }
+      box.innerHTML = list.map(t => `<div class="flex items-center justify-between py-1 border-b border-slate-800/70">
+        <div><span class="text-white font-bold">${t.side} ${t.symbol}</span> <span class="text-slate-400">(${t.outcome})</span></div>
+        <span class="${t.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${fmtMoney(t.pnl)}</span>
+      </div>`).join('');
+    }
+
+    function renderSignoffBox() {
+      const box = $('signoff-box');
+      const sig = APP_STATE.pendingSignal;
+      if (!sig) {
+        box.innerHTML = '<div class="text-slate-400 font-mono-tech text-[11px]">No pending order • Unlocked continuous fire active when loop runs.</div>';
+        return;
+      }
+      box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-mono-tech text-[11px]">
+          <span class="text-lime-300 font-bold">PENDING: ${sig.side} ${sig.symbol}</span> @ ${fmtPrice(sig.entry, sig.symbol)} (${sig.lotLabel})
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" id="approve-order-btn" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[11px]">Approve</button>
+          <button type="button" id="reject-order-btn" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 text-[11px]">Reject</button>
+        </div>
+      </div>`;
+      $('approve-order-btn').onclick = () => executeTradeSignal(sig);
+      $('reject-order-btn').onclick = () => { APP_STATE.pendingSignal = null; renderSignoffBox(); };
+    }
+
+    function addAuditEntry(entry) {
+      APP_STATE.auditLog.unshift({ time: new Date().toLocaleTimeString(), ...entry });
+      if (APP_STATE.auditLog.length > 40) APP_STATE.auditLog.pop();
+      const el = $('audit-log-list');
+      if (!el) return;
+      el.innerHTML = APP_STATE.auditLog.map(item => `<div class="bg-slate-950/85 border border-slate-800/90 rounded-lg p-2">
+        <div class="flex justify-between text-[10px]">
+          <span class="font-bold ${item.status === 'EXECUTED' ? 'text-emerald-400' : 'text-amber-300'}">[${item.time}] ${item.symbol} • ${item.status}</span>
+          <span class="text-slate-400">${item.confidence}%</span>
+        </div>
+        <div class="text-slate-300 mt-0.5">${item.reason}</div>
+      </div>`).join('');
+    }
+
+    // =========================================================================
+    // 9. CHART.JS PRICE & EQUITY CURVES
+    // =========================================================================
+    let priceChart = null, equityChart = null;
+
+    function initCharts() {
+      const pCtx = $('price-chart').getContext('2d');
+      priceChart = new Chart(pCtx, {
+        type: 'line',
+        data: {
+          labels: Array(42).fill(''),
+          datasets: [
+            { label: 'Price', data: [], borderColor: '#00f0ff', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+            { label: 'EMA-20', data: [], borderColor: '#a3e635', borderWidth: 1.3, borderDash: [4, 4], pointRadius: 0, tension: 0.25 },
+            { label: 'Entry', data: [], borderColor: '#38bdf8', borderWidth: 1.2, borderDash: [3, 3], pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { display: false },
+            y: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8', font: { size: 10, family: 'monospace' } } }
+          }
+        }
+      });
+
+      const eCtx = $('equity-chart').getContext('2d');
+      equityChart = new Chart(eCtx, {
+        type: 'line',
+        data: {
+          labels: ['Start', 'Now'],
+          datasets: [{ data: APP_STATE.equityHistory, borderColor: '#00ff9d', backgroundColor: 'rgba(0,255,157,0.1)', fill: true, borderWidth: 1.8, pointRadius: 0, tension: 0.3 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { display: false }, y: { display: false } }
+        }
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      if (!priceChart) return;
+      const m = APP_STATE.markets[APP_STATE.activeSymbol];
+      const prices = m.history;
+      $('chart-title').innerHTML = `<span class="text-lime-400">📈</span> ${m.symbol} • Live Price, EMA-20 &amp; Entry/SL/TP`;
+      $('chart-metrics-line').textContent = `Spread: ${m.spreadPct.toFixed(3)}% • RSI(14): ${m.rsi} • ATR Ratio: ${m.atrRatio}x`;
+      priceChart.data.labels = prices.map((_, i) => i);
+      priceChart.data.datasets[0].data = prices;
+      priceChart.data.datasets[1].data = prices.map(() => m.ema20);
+      const pos = APP_STATE.broker.openPositions.find(p => p.symbol === m.symbol);
+      priceChart.data.datasets[2].data = pos ? prices.map(() => pos.entry) : [];
+      priceChart.update();
+    }
+
+    function updateEquitySparkline() {
+      if (!equityChart) return;
+      APP_STATE.equityHistory.push(Number(APP_STATE.broker.equity.toFixed(2)));
+      if (APP_STATE.equityHistory.length > 40) APP_STATE.equityHistory.shift();
+      equityChart.data.labels = APP_STATE.equityHistory.map((_, i) => i);
+      equityChart.data.datasets[0].data = APP_STATE.equityHistory;
+      equityChart.update();
+      const pct = ((APP_STATE.broker.equity - APP_STATE.broker.startEquity) / APP_STATE.broker.startEquity) * 100;
+      $('equity-curve-delta').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+    }
+
+    function saveSessionState() {
+      try {
+        localStorage.setItem('apex_quant_v5_state', JSON.stringify({
+          equity: APP_STATE.broker.equity,
+          startEquity: APP_STATE.broker.startEquity,
+          wins: APP_STATE.broker.wins,
+          losses: APP_STATE.broker.losses,
+          dailyPnl: APP_STATE.broker.dailyPnl,
+          killSwitchTripped: APP_STATE.broker.killSwitchTripped,
+          maxDrawdownPct: APP_STATE.broker.maxDrawdownPct,
+          totalProfit: APP_STATE.broker.totalProfit,
+          totalLoss: APP_STATE.broker.totalLoss
+        }));
+      } catch (e) {}
+    }
+
+    function loadSessionState() {
+      try {
+        const raw = localStorage.getItem('apex_quant_v5_state');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.equity !== undefined) APP_STATE.broker.equity = saved.equity;
+        if (saved.startEquity !== undefined) APP_STATE.broker.startEquity = saved.startEquity;
+        if (saved.wins !== undefined) APP_STATE.broker.wins = saved.wins;
+        if (saved.losses !== undefined) APP_STATE.broker.losses = saved.losses;
+        if (saved.dailyPnl !== undefined) APP_STATE.broker.dailyPnl = saved.dailyPnl;
+        if (saved.killSwitchTripped !== undefined) APP_STATE.broker.killSwitchTripped = saved.killSwitchTripped;
+        if (saved.maxDrawdownPct !== undefined) APP_STATE.broker.maxDrawdownPct = saved.maxDrawdownPct;
+        if (saved.totalProfit !== undefined) APP_STATE.broker.totalProfit = saved.totalProfit;
+        if (saved.totalLoss !== undefined) APP_STATE.broker.totalLoss = saved.totalLoss;
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & INITIAL BOOTSTRAP
+    // =========================================================================
+    function bindEvents() {
+      $('view-constellation-btn').onclick = () => {
+        $('constellation-view').classList.remove('hidden');
+        $('office-view').classList.add('hidden');
+        $('view-constellation-btn').className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition';
+        $('view-office-btn').className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+      };
+
+      $('view-office-btn').onclick = () => {
+        $('office-view').classList.remove('hidden');
+        $('constellation-view').classList.add('hidden');
+        $('view-office-btn').className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition';
+        $('view-constellation-btn').className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        renderOfficeActors();
+      };
+
+      $('run-cycle-btn').onclick = () => runSevenAgentLock();
+      $('autopilot-btn').onclick = () => APP_STATE.autopilot.running ? stopAutopilot() : startAutopilot();
+
+      $('ticker-strip').onclick = e => {
+        const btn = e.target.closest('[data-sym]');
+        if (!btn) return;
+        APP_STATE.activeSymbol = btn.dataset.sym;
+        renderTickerStrip();
+        renderScalpReadinessBar();
+        updateChart();
+        renderBlotter();
+      };
+
+      $('agent-mini-tabs').onclick = e => {
+        const toggleBtn = e.target.closest('[data-toggle-agent]');
+        if (toggleBtn) {
+          e.stopPropagation();
+          const ag = AGENTS.find(x => x.id === toggleBtn.dataset.toggleAgent);
+          if (ag) {
+            ag.enabled = !ag.enabled;
+            APP_STATE.agentStates[ag.id] = ag.enabled
+              ? { vote: ag.id === 'kb' ? 'SYNCED' : 'WAIT', confidence: ag.id === 'kb' ? 100 : 0, pass: true, reason: 'Agent Enabled' }
+              : { vote: 'OFF', confidence: 0, pass: true, reason: 'Agent Disabled (Bypassed)' };
+            renderDepartments();
+            renderInspector();
+            renderOfficeActors();
+            showToast(`${ag.name} ${ag.enabled ? 'ENABLED' : 'DISABLED'}`);
+          }
+          return;
+        }
+        const c = e.target.closest('[data-dept-card]');
+        if (!c) return;
+        APP_STATE.selectedAgentId = c.dataset.deptCard;
+        const node = projectedAgentNodes.find(n => n.agent.id === c.dataset.deptCard);
+        if (node) spawnSphereBurst(node.px, node.py, node.agent.color);
+        renderDepartments(); renderInspector();
+      };
+
+      $('enable-all-agents-btn').onclick = () => {
+        AGENTS.forEach(a => {
+          a.enabled = true;
+          APP_STATE.agentStates[a.id] = { vote: a.id === 'kb' ? 'SYNCED' : 'WAIT', confidence: a.id === 'kb' ? 100 : 0, pass: true, reason: 'Standing by' };
+        });
+        renderDepartments(); renderInspector(); renderOfficeActors();
+        showToast('All 8 Agents & KB Enabled');
+      };
+
+      $('core-agents-only-btn').onclick = () => {
+        const coreIds = new Set(['regime', 'flow', 'liq', 'sniper', 'cro']);
+        AGENTS.forEach(a => {
+          a.enabled = coreIds.has(a.id);
+          APP_STATE.agentStates[a.id] = a.enabled
+            ? { vote: 'WAIT', confidence: 0, pass: true, reason: 'Core Scalp Active' }
+            : { vote: 'OFF', confidence: 0, pass: true, reason: 'Disabled (Core Mode)' };
+        });
+        renderDepartments(); renderInspector(); renderOfficeActors();
+        showToast('Core Scalp 5 Active (Regime, Flow, Liq, Sniper, CRO)');
+      };
+
+      $('toggle-dept-details-btn').onclick = () => $('dept-details-drawer').classList.toggle('hidden');
+      $('toggle-ambient-btn').onclick = toggleAmbientSynth;
+      $('sphere-audio-quick-btn').onclick = () => playSphereTone(523.25, 0.25, 'triangle', 0.12);
+
+      // Sphere Canvas Interaction
+      const sc = $('constellation-sphere-canvas');
+      sc.onmousedown = e => { SPHERE_STATE.drag = true; SPHERE_STATE.lx = e.clientX; SPHERE_STATE.ly = e.clientY; };
+      window.onmouseup = () => { SPHERE_STATE.drag = false; };
+      window.onmousemove = e => {
+        if (!SPHERE_STATE.drag) return;
+        SPHERE_STATE.rotY += (e.clientX - SPHERE_STATE.lx) * 0.008;
+        SPHERE_STATE.rotX += (e.clientY - SPHERE_STATE.ly) * 0.008;
+        SPHERE_STATE.lx = e.clientX; SPHERE_STATE.ly = e.clientY;
+      };
+      sc.onclick = e => {
+        const r = sc.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        const hit = projectedAgentNodes.find(n => Math.hypot(n.px - mx, n.py - my) < 22);
+        if (hit) {
+          APP_STATE.selectedAgentId = hit.agent.id;
+          spawnSphereBurst(hit.px, hit.py, hit.agent.color);
+          playSphereTone(440, 0.14, 'sine', 0.08);
+          renderDepartments(); renderInspector();
+        }
+      };
+
+      // Force Long / Short & Blotter Controls
+      $('manual-buy-btn').onclick = () => {
+        const m = APP_STATE.markets[APP_STATE.activeSymbol];
+        const sc = m.scalp || analyzeInstitutionalScalp(m);
+        executeTradeSignal({ symbol: m.symbol, side: 'LONG', entry: m.price, sl: m.price - sc.riskDist, tp: m.price + sc.riskDist * 2.5, riskDist: sc.riskDist, notionalUsd: computeNotionalUsd(m.symbol, m.price, 0.005), lotLabel: `${APP_STATE.broker.lotSize} lot` });
+      };
+      $('manual-sell-btn').onclick = () => {
+        const m = APP_STATE.markets[APP_STATE.activeSymbol];
+        const sc = m.scalp || analyzeInstitutionalScalp(m);
+        executeTradeSignal({ symbol: m.symbol, side: 'SHORT', entry: m.price, sl: m.price + sc.riskDist, tp: m.price - sc.riskDist * 2.5, riskDist: sc.riskDist, notionalUsd: computeNotionalUsd(m.symbol, m.price, 0.005), lotLabel: `${APP_STATE.broker.lotSize} lot` });
+      };
+
+      $('active-position-box').onclick = e => {
+        const btn = e.target.closest('[data-close-pos-id]');
+        if (btn) closeOpenPosition('MANUAL CLOSE', btn.dataset.closePosId);
+      };
+      $('close-all-positions-btn').onclick = closeAllOpenPositions;
+
+      document.querySelectorAll('.blotter-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          const isHist = btn.dataset.blotterTab === 'history';
+          $('active-position-box').classList.toggle('hidden', isHist);
+          $('trade-history-box').classList.toggle('hidden', !isHist);
+        };
+      });
+
+      // Gates & Presets
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.onclick = () => {
+          const p = PRESETS[btn.dataset.preset];
+          Object.assign(APP_STATE.gates, p, { preset: btn.dataset.preset });
+          $('gate-min-prob').value = p.minProb; $('val-min-prob').textContent = p.minProb + '%';
+          $('gate-atr-mult').value = p.atrMult; $('val-atr-mult').textContent = p.atrMult.toFixed(2) + 'x';
+          $('gate-rsi-high').value = p.rsiHigh; $('val-rsi-band').textContent = `${p.rsiLow} - ${p.rsiHigh}`;
+          $('gate-spread-cap').value = p.maxSpreadPct; $('val-spread-cap').textContent = p.maxSpreadPct.toFixed(3) + '%';
+          $('gate-summary-badge').textContent = `Prob≥${p.minProb}% | ATR≥${p.atrMult.toFixed(2)}x`;
+          showToast(`Preset Applied: ${btn.dataset.preset.toUpperCase()}`);
+        };
+      });
+
+      $('gate-min-prob').oninput = e => { APP_STATE.gates.minProb = Number(e.target.value); $('val-min-prob').textContent = e.target.value + '%'; };
+      $('gate-atr-mult').oninput = e => { APP_STATE.gates.atrMult = Number(e.target.value); $('val-atr-mult').textContent = Number(e.target.value).toFixed(2) + 'x'; };
+      $('gate-rsi-high').oninput = e => { APP_STATE.gates.rsiHigh = Number(e.target.value); $('val-rsi-band').textContent = `${APP_STATE.gates.rsiLow} - ${e.target.value}`; };
+      $('gate-spread-cap').oninput = e => { APP_STATE.gates.maxSpreadPct = Number(e.target.value); $('val-spread-cap').textContent = Number(e.target.value).toFixed(3) + '%'; };
+      $('gate-news-blackout').onchange = e => { APP_STATE.gates.newsBlackout = e.target.checked; };
+      $('gate-killswitch-pct').onchange = e => { APP_STATE.broker.killSwitchPct = Number(e.target.value) || 5.0; renderKPIs(); };
+      $('lot-size-input').onchange = e => { APP_STATE.broker.lotSize = Number(e.target.value) || 0.01; renderKPIs(); };
+      $('cash-risk-input').onchange = e => { APP_STATE.broker.riskAmount = Number(e.target.value) || 10; renderKPIs(); };
+
+      $('sizing-lot-btn').onclick = () => {
+        APP_STATE.broker.sizingMode = 'lot';
+        $('lot-control-row').classList.remove('hidden'); $('cash-risk-control-row').classList.add('hidden');
+        renderKPIs();
+      };
+      $('sizing-risk-btn').onclick = () => {
+        APP_STATE.broker.sizingMode = 'risk';
+        $('cash-risk-control-row').classList.remove('hidden'); $('lot-control-row').classList.add('hidden');
+        renderKPIs();
+      };
+
+      $('ap-scan-all-pairs').onchange = e => { APP_STATE.autopilot.scanAllPairs = e.target.checked; };
+      $('ap-auto-recover-ks').onchange = e => { APP_STATE.autopilot.autoRecoverKillSwitch = e.target.checked; };
+
+      document.querySelectorAll('.signoff-mode-btn').forEach(btn => {
+        btn.onclick = () => {
+          APP_STATE.signOffMode = btn.dataset.signoffMode;
+          document.querySelectorAll('.signoff-mode-btn').forEach(b => b.className = 'signoff-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300');
+          btn.className = 'signoff-mode-btn px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200';
+        };
+      });
+
+      $('toggle-currency-btn').onclick = () => {
+        APP_STATE.broker.currency = APP_STATE.broker.currency === 'USD' ? 'AED' : 'USD';
+        renderKPIs(); renderBlotter(); renderTradeHistory();
+      };
+
+      $('reset-demo-btn').onclick = () => {
+        APP_STATE.broker.equity = APP_STATE.broker.startEquity;
+        APP_STATE.broker.dailyPnl = 0; APP_STATE.broker.wins = 0; APP_STATE.broker.losses = 0;
+        APP_STATE.broker.totalProfit = 0; APP_STATE.broker.totalLoss = 0; APP_STATE.broker.maxDrawdownPct = 0;
+        APP_STATE.broker.openPositions = []; APP_STATE.broker.tradeHistory = []; APP_STATE.broker.killSwitchTripped = false;
+        APP_STATE.equityHistory = [APP_STATE.broker.startEquity];
+        renderKPIs(); renderBlotter(); renderTradeHistory(); updateEquitySparkline();
+        showToast('Session Reset Complete');
+      };
+
+      $('reset-killswitch-btn').onclick = () => { APP_STATE.broker.killSwitchTripped = false; APP_STATE.broker.maxDrawdownPct = 0; renderKPIs(); };
+      $('clear-log-btn').onclick = () => { APP_STATE.auditLog = []; $('audit-log-list').innerHTML = ''; };
+
+      $('ai-explain-btn').onclick = () => {
+        const out = $('ai-analyst-output');
+        const m = APP_STATE.markets[APP_STATE.activeSymbol];
+        const enabled = AGENTS.filter(a => a.enabled).map(a => a.name).join(', ');
+        out.classList.remove('hidden');
+        out.textContent = `AI Quant Briefing (${m.symbol}): Active Roster [${enabled}]. Price ${fmtPrice(m.price, m.symbol)} vs EMA20 ${fmtPrice(m.ema20, m.symbol)}, RSI ${m.rsi}, Scalp Setup Score ${m.scalp?.score || 0}%. Unlocked multi-fire allows up to 3 concurrent positions per pair at 0.5R risk.`;
+      };
+
+      // Modals
+      $('open-broker-modal-btn').onclick = () => $('broker-modal').classList.remove('hidden');
+      $('close-broker-modal').onclick = () => $('broker-modal').classList.add('hidden');
+      $('save-broker-btn').onclick = () => {
+        const bal = Math.max(10, Number($('demo-balance-input').value) || 500);
+        APP_STATE.broker.currency = $('modal-currency-select').value;
+        APP_STATE.broker.startEquity = bal;
+        APP_STATE.broker.equity = bal;
+        APP_STATE.broker.dailyPnl = 0;
+        APP_STATE.broker.wins = 0;
+        APP_STATE.broker.losses = 0;
+        APP_STATE.broker.totalProfit = 0;
+        APP_STATE.broker.totalLoss = 0;
+        APP_STATE.broker.maxDrawdownPct = 0;
+        APP_STATE.broker.killSwitchTripped = false;
+        APP_STATE.broker.openPositions = [];
+        APP_STATE.broker.tradeHistory = [];
+        APP_STATE.equityHistory = [bal];
+        $('broker-modal').classList.add('hidden');
+        renderKPIs(); renderBlotter(); renderTradeHistory(); updateEquitySparkline();
+        showToast(`Account Updated & Session Reset: ${fmtMoney(bal, false)}`);
+      };
+
+      $('open-ai-modal-btn').onclick = () => $('ai-modal').classList.remove('hidden');
+      $('close-ai-modal').onclick = () => $('ai-modal').classList.add('hidden');
+      $('save-ai-btn').onclick = () => {
+        APP_STATE.ai.provider = $('ai-provider-select').value;
+        APP_STATE.ai.apiKey = $('ai-api-key-input').value;
+        $('ai-btn-label').textContent = APP_STATE.ai.provider === 'local' ? 'AI Key: Local' : `AI: ${APP_STATE.ai.provider}`;
+        $('ai-modal').classList.add('hidden');
+      };
+
+      $('export-trades-csv-btn').onclick = () => {
+        const esc = (v) => {
+          const s = String(v);
+          return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const rows = ['Time,Symbol,Side,Entry,Exit,PnL,Outcome', ...APP_STATE.broker.tradeHistory.map(t => `${esc(t.time)},${esc(t.symbol)},${esc(t.side)},${esc(t.entry)},${esc(t.exit)},${esc(t.pnl.toFixed(2))},${esc(t.outcome)}`)];
+        $('export-csv-textarea').value = rows.join('\n');
+        $('export-modal').classList.remove('hidden');
+      };
+      $('close-export-modal').onclick = () => $('export-modal').classList.add('hidden');
+      $('copy-export-csv-btn').onclick = () => {
+        const ta = $('export-csv-textarea');
+        ta.select();
+        document.execCommand('copy');
+        showToast('CSV Copied to Clipboard');
+      };
+
+      document.querySelectorAll('.collapse-btn').forEach(btn => {
+        btn.onclick = () => {
+          const target = $(btn.dataset.collapseTarget);
+          if (target) target.classList.toggle('hidden');
+        };
+      });
+    }
+
+    window.onload = function () {
+      loadSessionState();
+      initSphereParticles();
+      renderTickerStrip();
+      renderScalpReadinessBar();
+      renderDepartments();
+      renderOfficeActors();
+      renderInspector();
+      renderKPIs();
+      renderBlotter();
+      initCharts();
+      bindEvents();
+      renderSphereFrame();
+      pollLiveMarkets();
+      setInterval(pollLiveMarkets, 2800);
+    };
+  </script>
+</body>
+</html>
