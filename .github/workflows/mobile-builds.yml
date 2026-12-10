@@ -12,18 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      
+          node-version: 22
+
       - name: Install Dependencies
         run: npm install
-        
+
       - name: Build Android APK
         run: |
-          chmod +x node_modules/.bin/cap
           npx cap sync android
-          chmod +x android/gradlew
-          cd android && ./gradlew assembleDebug
-          
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -31,22 +31,24 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          
+          node-version: 22
+
       - name: Install Dependencies
         run: npm install
-        
-      - name: Build iOS
+
+      - name: Prepare iOS project
         run: |
-          npx cap sync ios || npx cap add ios && npx cap sync ios
-          # Note: This only compiles the project structure; signing requires a dev account
-          # But it proves the build works!
-          
+          # Platform package (@capacitor/ios) is in package.json; add if missing, then sync
+          npx cap add ios || true
+          npx cap sync ios
+          ls ios
+
+      # Note: This only prepares/uploads the Xcode project; signing requires an Apple dev account
       - name: Upload iOS Project
         uses: actions/upload-artifact@v4
         with:
